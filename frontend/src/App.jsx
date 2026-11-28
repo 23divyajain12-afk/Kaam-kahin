@@ -13,6 +13,7 @@ import WorkerHomePage from './features/jobs/WorkerHomePage';
 import EmployerHomePage from './features/jobs/EmployerHomePage';
 import NotificationsPage from './features/jobs/NotificationsPage';
 import MyWorkPage from './features/jobs/MyWorkPage';
+import AssignmentDetailPage from './features/jobs/AssignmentDetailPage';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -83,6 +84,10 @@ export default function App() {
           <Route
             path="/my-work"
             element={<ProtectedRoute><MyWorkPage /></ProtectedRoute>}
+          />
+          <Route
+            path="/assignments/:assignmentId"
+            element={<ProtectedRoute><AssignmentDetailPage /></ProtectedRoute>}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

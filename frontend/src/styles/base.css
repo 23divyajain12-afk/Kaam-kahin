@@ -22,3 +22,28 @@ body {
 * {
   font-size: inherit;
 }
+
+@keyframes parchi-stamp {
+  from {
+    transform: scale(1.4) rotate(-8deg);
+  }
+  to {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.parchi-slip {
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(21, 26, 46, 0.12);
+  transform: rotate(-0.6deg);
+}
+
+.parchi-stamp {
+  animation: parchi-stamp 600ms cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parchi-stamp {
+    animation: none;
+  }
+}

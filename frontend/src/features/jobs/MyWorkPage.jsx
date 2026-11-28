@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext';
 import { apiFetch } from '../../lib/api';
 import { t } from '../../lib/i18n';
@@ -23,10 +24,11 @@ export default function MyWorkPage() {
         {error && <p role="alert" style={{ color: 'var(--laal)' }}>{error}</p>}
         {applications.length === 0 && <p>{t('noJobs', lang)}</p>}
         {applications.map((item) => (
-          <article key={item.id} className="border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
-            <strong>{t('assignment', lang)} · {item.id.slice(0, 8)}</strong>
+          <Link to={`/assignments/${item.id}`} key={item.id} className="block border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
+            <strong>{item.job_title || `${t('assignment', lang)} · ${item.id.slice(0, 8)}`}</strong>
+            <div>{item.job_area}</div>
             <div>{t('status', lang)}: {item.status}</div>
-          </article>
+          </Link>
         ))}
       </div>
       <BottomNav role={user?.is_employer ? 'employer' : 'worker'} lang={lang} active="work" />
