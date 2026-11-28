@@ -77,4 +77,18 @@
   "noJobs": "No jobs nearby.",
   "noPostedJobs": "You have no job posts.",
   "noNotifications": "No notifications."
+  ,"formTeam": "Form a team",
+  "teamSlots": "Team slots",
+  "waiting": "Waiting",
+  "invite": "Invite",
+  "submitTeam": "Submit team",
+  "joinTeam": "I will join the team",
+  "no": "No",
+  "rankedIndividuals": "Ranked individuals",
+  "selectIndividuals": "Select individuals",
+  "teamReview": "Team review",
+  "approveTeam": "Approve",
+  "rejectTeam": "Reject",
+  "assignment": "Assignment",
+  "status": "Status"
 }

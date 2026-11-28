@@ -77,4 +77,18 @@
   "noJobs": "जवळ कोणते काम नाही.",
   "noPostedJobs": "तुमची कोणतीही काम पोस्ट नाही.",
   "noNotifications": "कोणतीही सूचना नाही."
+  ,"formTeam": "टीम तयार करा",
+  "teamSlots": "टीम जागा",
+  "waiting": "प्रतिक्षा",
+  "invite": "आमंत्रित करा",
+  "submitTeam": "टीम सादर करा",
+  "joinTeam": "टीममध्ये येईन",
+  "no": "नाही",
+  "rankedIndividuals": "क्रमांकित कामगार",
+  "selectIndividuals": "कामगार निवडा",
+  "teamReview": "टीम समीक्षा",
+  "approveTeam": "मंजूर करा",
+  "rejectTeam": "नाकारा",
+  "assignment": "नियुक्ती",
+  "status": "स्थिती"
 }

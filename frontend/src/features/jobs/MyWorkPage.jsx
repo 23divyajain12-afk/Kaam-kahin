@@ -11,8 +11,8 @@ export default function MyWorkPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    apiFetch('/api/applications/mine')
-      .then((data) => setApplications(data.applications || []))
+    apiFetch('/api/assignments/mine')
+      .then((data) => setApplications(data.assignments || []))
       .catch((err) => setError(err.message));
   }, []);
 
@@ -24,9 +24,8 @@ export default function MyWorkPage() {
         {applications.length === 0 && <p>{t('noJobs', lang)}</p>}
         {applications.map((item) => (
           <article key={item.id} className="border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
-            <strong>{item.job_title || item.skill_name_hi || item.skill_name_en}</strong>
-            <div>{item.job_area} · {item.work_date}</div>
-            <div>{item.status}</div>
+            <strong>{t('assignment', lang)} · {item.id.slice(0, 8)}</strong>
+            <div>{t('status', lang)}: {item.status}</div>
           </article>
         ))}
       </div>
