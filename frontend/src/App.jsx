@@ -9,6 +9,10 @@ import WorkerProfilePage from './features/profile/WorkerProfilePage';
 import EmployerProfilePage from './features/profile/EmployerProfilePage';
 import MySkillsPage from './features/profile/MySkillsPage';
 import LocationPage from './features/profile/LocationPage';
+import WorkerHomePage from './features/jobs/WorkerHomePage';
+import EmployerHomePage from './features/jobs/EmployerHomePage';
+import NotificationsPage from './features/jobs/NotificationsPage';
+import MyWorkPage from './features/jobs/MyWorkPage';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -63,6 +67,22 @@ export default function App() {
                 <LocationPage />
               </ProtectedRoute>
             }
+          />
+          <Route
+            path="/worker/home"
+            element={<ProtectedRoute><WorkerHomePage /></ProtectedRoute>}
+          />
+          <Route
+            path="/employer/home"
+            element={<ProtectedRoute><EmployerHomePage /></ProtectedRoute>}
+          />
+          <Route
+            path="/notifications"
+            element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>}
+          />
+          <Route
+            path="/my-work"
+            element={<ProtectedRoute><MyWorkPage /></ProtectedRoute>}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

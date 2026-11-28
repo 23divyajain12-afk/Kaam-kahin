@@ -439,7 +439,19 @@ def withdraw_application(db: Session, user: User, application_id: UUID) -> dict:
     if app_row.status not in ("submitted", "shortlisted"):
         raise AppError(400, "INVALID_APPLICATION_STATE")
 
+    previous_status = app_row.status
     app_row.status = "withdrawn"
+    db.add(
+        AuditLog(
+            actor_id=user.id,
+            actor_type="user",
+            action="application.withdrawn",
+            entity_type="job_application",
+            entity_id=app_row.id,
+            before={"status": previous_status},
+            after={"status": "withdrawn"},
+        )
+    )
     db.commit()
     db.refresh(app_row)
     return {"id": str(app_row.id), "status": app_row.status}
