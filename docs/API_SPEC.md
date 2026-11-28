@@ -1,0 +1,181 @@
+# API Specification
+
+Base URL: `/api`. JSON in, JSON out. Interactive docs at `/docs` (FastAPI OpenAPI).
+
+## Conventions
+
+- **Auth:** httpOnly cookie `access_token` (JWT, 15 min) plus `refresh_token` (30 days). `Authorization: Bearer` is also accepted for tools.
+- **IDs:** UUID strings.
+- **Language:** `Accept-Language: hi|mr|en`; error `message` is localized, `code` is stable.
+- **Errors:**
+
+```json
+{ "error": { "code": "AGREEMENT_ALREADY_CONFIRMED", "message": "...", "details": {} } }
+```
+
+- **Idempotency:** state-changing POSTs accept `Idempotency-Key` header.
+- **Pagination:** `?limit=20&cursor=...`.
+
+## Health and setup (works with zero env vars)
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/health` | GET | Liveness plus per-service status |
+
+```json
+{
+  "status": "degraded",
+  "services": {
+    "database": "ok",
+    "stt": "not_configured",
+    "tts": "not_configured",
+    "llm": "not_configured",
+    "geocoding": "not_configured"
+  }
+}
+```
+
+The frontend reads this once on load and shows setup notices only for the missing services.
+
+## Auth
+
+| Endpoint | Method | Body | Notes |
+|---|---|---|---|
+| `/auth/signup` | POST | `{ "full_name", "mobile", "password", "role": "worker" \| "employer", "consent": true }` | Creates user + empty role profile, logs in. `409 MOBILE_ALREADY_REGISTERED` if number exists |
+| `/auth/login` | POST | `{ "mobile", "password" }` | `401 INVALID_CREDENTIALS`; `429 TOO_MANY_ATTEMPTS` after 5 failures (15 min lock) |
+| `/auth/role` | POST | `{ "role": "worker" \| "employer" }` | Adds the second role to an existing account |
+| `/auth/change-password` | POST | `{ "current_password", "new_password" }` | Revokes other sessions |
+| `/auth/refresh` | POST | | Rotates refresh token |
+| `/auth/logout` | POST | | Revokes refresh token |
+| `/auth/me` | GET | | Current user and roles |
+
+Validation: mobile must match `^[6-9]\d{9}$` (stored as `+91…`); password at least 6 characters and not equal to the mobile number. Passwords are never returned, logged or accepted through `/voice/process` or `/agent/message`.
+
+## Profiles
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/workers/profile` | GET / PUT | Own worker profile (skills, availability inside) |
+| `/workers/skills` | GET | Own skills |
+| `/workers/skills` | PUT | Replace the full skill set `[{skill_id, custom_label?, years?, is_primary?}]`, any time |
+| `/workers/skills/{skill_id}` | PATCH / DELETE | Edit years/primary, or remove one skill |
+| `/workers/{id}` | GET | Public view: name, skills, rating. **No mobile number.** |
+| `/employers/profile` | GET / PUT | Own employer profile |
+| `/employers/{id}` | GET | Public view with rating |
+| `/skills` | GET | Skill catalog |
+| `/location/reverse` | POST | `{lat,lng}` → area, city, address |
+| `/location/search` | GET | Text search for manual picker |
+
+## Jobs and matching
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/jobs` | POST | Create draft |
+| `/jobs/{id}` | GET / PATCH | Read / edit draft |
+| `/jobs/{id}/publish` | POST | Publish (agent route goes through pending action) |
+| `/jobs/{id}/cancel` | POST | Cancel |
+| `/jobs/search` | GET | Worker search: `skill, lat, lng, radius_km, date` |
+| `/jobs/{id}/matches` | GET | Employer: ranked workers/teams |
+| `/jobs/{id}/applications` | GET / POST | Employer lists; worker applies |
+| `/applications/{id}/withdraw` | POST | Worker withdraws |
+
+## Teams
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/teams` | POST | Create team for a job `{job_id, target_size}` |
+| `/teams/{id}` | GET | Team detail |
+| `/teams/{id}/suggestions` | GET | Suggested workers to invite |
+| `/teams/{id}/invite` | POST | `{worker_id}` |
+| `/team-invitations/{id}/respond` | POST | `{ "decision": "accept" \| "reject" }` |
+| `/teams/{id}/submit` | POST | Leader submits team to employer |
+| `/teams/{id}/approve` | POST | Employer approves; creates assignment |
+| `/teams/{id}/reject` | POST | Employer rejects |
+
+## Assignments, contacts
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/assignments` | POST | Employer selects worker/team `{job_id, application_ids or team_id}` |
+| `/assignments/{id}` | GET | Status, members, agreement |
+| `/assignments/{id}/accept` | POST | Worker accepts selection; consent to share number |
+| `/assignments/{id}/decline` | POST | Worker declines |
+| `/assignments/{id}/contacts` | GET | Numbers, only if permission is active, else `403 CONTACTS_LOCKED` |
+| `/assignments/{id}/start` | POST | Mark in progress |
+| `/assignments/{id}/complete` | POST | Mark completed (employer or leader) |
+| `/assignments/{id}/cancel` | POST | Cancel with reason |
+
+## Negotiation and agreements
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/agreements/propose` | POST | `{assignment_id, amount, wage_type, payment_basis, unit_label?}` |
+| `/agreements/{proposal_id}/confirm` | POST | Confirm exactly this proposal |
+| `/agreements/{proposal_id}/reject` | POST | Reject, optionally with `counter` body |
+| `/assignments/{id}/agreement` | GET | Current agreement + proposal history |
+
+Validation: proposer cannot confirm their own proposal as the other party; only assignment parties may call; proposal must be `pending`; amount/basis shown in the confirm request must match the stored proposal.
+
+## Payments and complaints
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/assignments/{id}/payments` | GET / POST | List, or payer records "paid" |
+| `/payments/{id}/confirm` | POST | Payee confirms receipt |
+| `/complaints` | POST | Report payment, behaviour, fake review, safety |
+
+## Ratings
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/ratings` | POST | `{assignment_id, reviewee_id, overall, categories, comment}` |
+| `/ratings/{id}` | PATCH | Edit within 24 h |
+| `/users/{id}/ratings` | GET | Published ratings and averages |
+| `/ratings/{id}/report` | POST | Report abusive review |
+
+## Notifications and realtime
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/notifications` | GET | List |
+| `/notifications/{id}/read` | POST | Mark read |
+| `/events` | GET (SSE) | Stream: `notification`, `assignment_update`, `proposal_update` |
+
+## Voice and agent
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/voice/process` | POST multipart | `audio` (webm/ogg/wav), `conversation_id?`. Returns transcript, agent reply text, reply audio URL, UI actions |
+| `/agent/message` | POST | Text-in equivalent (typed or fallback) |
+| `/actions/{token}` | GET | Fetch pending action readback |
+| `/actions/{token}/confirm` | POST | Execute the pending action |
+| `/actions/{token}/cancel` | POST | Cancel it |
+
+Example `/voice/process` response:
+
+```json
+{
+  "conversation_id": "…",
+  "transcript": "हमारी बात हो गई है, आठ सौ रुपये रोज़",
+  "reply_text": "₹800 प्रति दिन, प्रति कामगार। क्या मैं यह मालिक को भेज दूँ?",
+  "reply_audio_url": "/api/media/tts/abc123.mp3",
+  "pending_action": {
+    "token": "…",
+    "tool": "submit_price_proposal",
+    "summary": { "amount": 800, "wage_type": "per_day", "payment_basis": "per_worker" },
+    "expires_in": 300
+  },
+  "ui": { "navigate": "/assignments/…/agreement" }
+}
+```
+
+## Permission matrix (enforced in services)
+
+| Action | Who |
+|---|---|
+| View worker mobile | Employer of a confirmed assignment with active `contact_permissions` |
+| View employer mobile | Confirmed worker on that assignment |
+| Propose / confirm price | Assignment parties only |
+| Rate | Assignment parties after `completed` |
+| Approve team | Job's employer |
+| Accept invitation | The invited worker only |

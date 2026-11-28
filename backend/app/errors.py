@@ -1,0 +1,147 @@
+"""Structured API errors with Hindi / Marathi / English localization."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+MESSAGES: dict[str, dict[str, str]] = {
+    "INVALID_MOBILE": {
+        "hi": "नंबर 10 अंकों का होना चाहिए और 6-9 से शुरू होना चाहिए।",
+        "mr": "मोबाईल नंबर 10 अंकी असावा आणि 6-9 ने सुरू व्हावा.",
+        "en": "Mobile number must be 10 digits starting with 6-9.",
+    },
+    "WEAK_PASSWORD": {
+        "hi": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए और आसान नहीं होना चाहिए।",
+        "mr": "पासवर्ड किमान 6 अक्षरांचा असावा आणि सोपा नसावा.",
+        "en": "Password must be at least 6 characters and not too common.",
+    },
+    "PASSWORD_EQUALS_MOBILE": {
+        "hi": "पासवर्ड और मोबाइल नंबर एक जैसे नहीं हो सकते।",
+        "mr": "पासवर्ड आणि मोबाईल नंबर सारखे असू शकत नाहीत.",
+        "en": "Password cannot be the same as your mobile number.",
+    },
+    "CONSENT_REQUIRED": {
+        "hi": "आगे बढ़ने के लिए नियम स्वीकार करना ज़रूरी है।",
+        "mr": "पुढे जाण्यासाठी नियम मान्य करणे आवश्यक आहे.",
+        "en": "You must accept the terms to continue.",
+    },
+    "MOBILE_ALREADY_REGISTERED": {
+        "hi": "यह मोबाइल नंबर पहले से पंजीकृत है। लॉग इन करें।",
+        "mr": "हा मोबाईल नंबर आधीच नोंदणीकृत आहे. लॉग इन करा.",
+        "en": "This mobile number is already registered. Please log in.",
+    },
+    "INVALID_CREDENTIALS": {
+        "hi": "मोबाइल नंबर या पासवर्ड गलत है। फिर कोशिश करें।",
+        "mr": "मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे. पुन्हा प्रयत्न करा.",
+        "en": "Mobile number or password is wrong. Try again.",
+    },
+    "TOO_MANY_ATTEMPTS": {
+        "hi": "बहुत बार गलत हुआ। 15 मिनट बाद फिर कोशिश करें।",
+        "mr": "खूप वेळा चुकीचा प्रयत्न झाला. 15 मिनिटांनंतर पुन्हा प्रयत्न करा.",
+        "en": "Too many failed attempts. Try again in 15 minutes.",
+    },
+    "UNAUTHORIZED": {
+        "hi": "कृपया पहले लॉग इन करें।",
+        "mr": "कृपया आधी लॉग इन करा.",
+        "en": "Please log in first.",
+    },
+    "INVALID_REFRESH_TOKEN": {
+        "hi": "सत्र समाप्त हो गया है। फिर से लॉग इन करें।",
+        "mr": "सत्र संपले आहे. पुन्हा लॉग इन करा.",
+        "en": "Session expired. Please log in again.",
+    },
+    "ROLE_NOT_ENABLED": {
+        "hi": "यह भूमिका आपके खाते में चालू नहीं है।",
+        "mr": "ही भूमिका तुमच्या खात्यात सुरू नाही.",
+        "en": "This role is not enabled on your account.",
+    },
+    "NOT_FOUND": {
+        "hi": "जानकारी नहीं मिली।",
+        "mr": "माहिती सापडली नाही.",
+        "en": "Not found.",
+    },
+    "LAST_SKILL_CANNOT_BE_REMOVED": {
+        "hi": "कम से कम एक हुनर चाहिए।",
+        "mr": "किमान एक कौशल्य आवश्यक आहे.",
+        "en": "At least one skill is required.",
+    },
+    "INVALID_SKILL": {
+        "hi": "अमान्य हुनर चुना गया।",
+        "mr": "अवैध कौशल्य निवडले.",
+        "en": "Invalid skill selected.",
+    },
+    "DATABASE_UNAVAILABLE": {
+        "hi": "डेटाबेस अभी उपलब्ध नहीं है।",
+        "mr": "डेटाबेस सध्या उपलब्ध नाही.",
+        "en": "Database is currently unavailable.",
+    },
+    "FORBIDDEN": {
+        "hi": "आपको इसकी अनुमति नहीं है।",
+        "mr": "तुम्हाला याची परवानगी नाही.",
+        "en": "You do not have permission for this action.",
+    },
+    "INVALID_JOB_STATE": {
+        "hi": "इस काम की स्थिति में यह बदलाव नहीं हो सकता।",
+        "mr": "या कामाच्या स्थितीत हा बदल करता येणार नाही.",
+        "en": "This action is not allowed in the job's current state.",
+    },
+    "ALREADY_APPLIED": {
+        "hi": "आप इस काम के लिए पहले ही आवेदन कर चुके हैं।",
+        "mr": "तुम्ही या कामासाठी आधीच अर्ज केला आहे.",
+        "en": "You have already applied for this job.",
+    },
+    "INVALID_APPLICATION_STATE": {
+        "hi": "आवेदन की इस स्थिति में यह बदलाव नहीं हो सकता।",
+        "mr": "अर्जाच्या या स्थितीत हा बदल करता येणार नाही.",
+        "en": "This action is not allowed in the application's current state.",
+    },
+}
+
+
+def pick_language(accept_language: str | None) -> str:
+    if not accept_language:
+        return "hi"
+    low = accept_language.lower()
+    for lang in ("hi", "mr", "en"):
+        if low.startswith(lang):
+            return lang
+    return "hi"
+
+
+def localize(code: str, lang: str = "hi") -> str:
+    entry = MESSAGES.get(code)
+    if not entry:
+        return code
+    return entry.get(lang, entry.get("en", code))
+
+
+class AppError(Exception):
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str | None = None,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        self.status_code = status_code
+        self.code = code
+        self.custom_message = message
+        self.details = details or {}
+
+
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+    lang = pick_language(request.headers.get("accept-language"))
+    msg = exc.custom_message or localize(exc.code, lang)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": {
+                "code": exc.code,
+                "message": msg,
+                "details": exc.details,
+            }
+        },
+    )

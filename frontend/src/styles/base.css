@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: var(--chuna);
+  color: var(--syahi);
+  font-family: 'Mukta', 'Noto Sans Devanagari', system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 3px solid var(--neel);
+  outline-offset: 2px;
+}
+
+/* Minimum 16px everywhere */
+* {
+  font-size: inherit;
+}

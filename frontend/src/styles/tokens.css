@@ -1,0 +1,26 @@
+:root {
+  --chuna: #F2F5F3;
+  --kagaz: #FFFFFF;
+  --neel: #232F73;
+  --syahi: #151A2E;
+  --dhuan: #5B6478;
+  --rekha: #D8DDE6;
+  --haldi: #F2A900;
+  --hara: #1F7A4D;
+  --laal: #C2332B;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chuna: #10142A;
+    --kagaz: #181E3A;
+    --neel: #AEBBFF;
+    --syahi: #EEF1F8;
+    --dhuan: #9AA3BA;
+    --rekha: #2A3158;
+    --hara: #5CCB93;
+    --laal: #FF8A80;
+  }
+}
