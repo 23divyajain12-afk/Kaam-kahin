@@ -98,6 +98,51 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mr": "अर्जाच्या या स्थितीत हा बदल करता येणार नाही.",
         "en": "This action is not allowed in the application's current state.",
     },
+    "INVALID_TEAM_SIZE": {
+        "hi": "टीम में कम से कम 2 लोग होने चाहिए।",
+        "mr": "टीममध्ये किमान 2 जण असावेत.",
+        "en": "A team must have at least 2 people.",
+    },
+    "TEAM_LEADER_MUST_HAVE_APPLIED": {
+        "hi": "टीम बनाने के लिए पहले इस काम पर आवेदन करें।",
+        "mr": "टीम तयार करण्यासाठी आधी या कामासाठी अर्ज करा.",
+        "en": "Apply to the job before creating a team.",
+    },
+    "WORKER_ALREADY_HAS_TEAM": {
+        "hi": "इस काम के लिए पहले से एक टीम है।",
+        "mr": "या कामासाठी आधीच टीम आहे.",
+        "en": "You already have a team for this job.",
+    },
+    "TEAM_SIZE_LIMIT": {
+        "hi": "टीम तय आकार से बड़ी नहीं हो सकती।",
+        "mr": "टीम ठरलेल्या आकारापेक्षा मोठी होऊ शकत नाही.",
+        "en": "The team cannot exceed its target size.",
+    },
+    "INVITED_WORKER_MUST_HAVE_APPLIED": {
+        "hi": "जिसे बुलाया जाए उसने पहले इस काम पर आवेदन किया होना चाहिए।",
+        "mr": "ज्याला बोलावले आहे त्याने आधी या कामासाठी अर्ज केलेला असावा.",
+        "en": "The invited worker must have applied to this job.",
+    },
+    "INVITATION_EXPIRED": {
+        "hi": "आमंत्रण की समय सीमा खत्म हो गई है।",
+        "mr": "आमंत्रणाची वेळ संपली.",
+        "en": "The invitation has expired.",
+    },
+    "TEAM_NOT_READY": {
+        "hi": "टीम में तय सभी स्वीकार नहीं हुए हैं।",
+        "mr": "टीममध्ये सर्वांनी स्वीकारलेले नाही.",
+        "en": "The team is not ready.",
+    },
+    "TEAM_NOT_SUBMITTED": {
+        "hi": "टीम अभी जमा नहीं हुई है।",
+        "mr": "टीम अजून सादर केलेली नाही.",
+        "en": "The team has not been submitted.",
+    },
+    "TEAM_NOT_APPROVED": {
+        "hi": "टीम को पहले मंजूरी मिलनी चाहिए।",
+        "mr": "टीमला आधी मंजुरी मिळावी.",
+        "en": "The team must be approved first.",
+    },
 }
 
 
