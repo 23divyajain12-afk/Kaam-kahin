@@ -11,15 +11,24 @@ export default function WorkerHomePage() {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [teams, setTeams] = useState([]);
+  const [suggestions, setSuggestions] = useState({});
   const [error, setError] = useState('');
 
   useEffect(() => {
     Promise.all([
       apiFetch('/api/jobs/search'),
       apiFetch('/api/applications/mine'),
-    ]).then(([jobData, appData]) => {
+      apiFetch('/api/teams/mine'),
+    ]).then(([jobData, appData, teamData]) => {
       setJobs(jobData.jobs || []);
       setApplications(appData.applications || []);
+      const mine = teamData.teams || [];
+      setTeams(mine);
+      Promise.all(mine.map(async (team) => {
+        const result = await apiFetch(`/api/teams/${team.id}/suggestions`);
+        return [team.id, result.suggestions || []];
+      })).then((rows) => setSuggestions(Object.fromEntries(rows))).catch(() => {});
     }).catch((err) => setError(err.message));
   }, []);
 
@@ -33,6 +42,42 @@ export default function WorkerHomePage() {
     }
   }
 
+  async function formTeam(jobId) {
+    try {
+      const team = await apiFetch('/api/teams', {
+        method: 'POST',
+        body: JSON.stringify({ job_id: jobId, target_size: 3 }),
+      });
+      setTeams((current) => [team, ...current]);
+      const result = await apiFetch(`/api/teams/${team.id}/suggestions`);
+      setSuggestions((current) => ({ ...current, [team.id]: result.suggestions || [] }));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function invite(teamId, workerId) {
+    try {
+      await apiFetch(`/api/teams/${teamId}/invite`, {
+        method: 'POST',
+        body: JSON.stringify({ worker_id: workerId }),
+      });
+      const team = await apiFetch(`/api/teams/${teamId}`);
+      setTeams((current) => current.map((item) => item.id === team.id ? team : item));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function submitTeam(teamId) {
+    try {
+      const team = await apiFetch(`/api/teams/${teamId}/submit`, { method: 'POST' });
+      setTeams((current) => current.map((item) => item.id === team.id ? team : item));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const appliedIds = new Set(applications.map((item) => item.job_id));
 
   return (
@@ -41,18 +86,63 @@ export default function WorkerHomePage() {
       <div className="p-5">
         {error && <p role="alert" style={{ color: 'var(--laal)' }}>{error}</p>}
         {jobs.length === 0 && <p>{t('noJobs', lang)}</p>}
-        {jobs.map((job) => (
-          <article key={job.id} className="border-b py-4 flex items-center justify-between" style={{ borderColor: 'var(--rekha)' }}>
-            <div>
-              <strong>{job.title || job.skill_name_hi || job.skill_name_en}</strong>
-              <div>{job.area} · {job.work_date}</div>
-              {job.offered_wage != null && <div>₹{job.offered_wage} / {job.wage_type}</div>}
-            </div>
-            <button type="button" onClick={() => apply(job.id)} disabled={appliedIds.has(job.id)} className="h-12 px-4 rounded-xl" style={{ background: 'var(--neel)', color: 'white' }}>
-              {appliedIds.has(job.id) ? t('applied', lang) : t('apply', lang)}
-            </button>
-          </article>
-        ))}
+        {jobs.map((job) => {
+          const team = teams.find((item) => item.job_id === job.id);
+          const rows = team ? suggestions[team.id] || [] : [];
+          return (
+            <article key={job.id} className="border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <strong>{job.title || job.skill_name_hi || job.skill_name_en}</strong>
+                  <div>{job.area} · {job.work_date}</div>
+                  {job.offered_wage != null && <div>₹{job.offered_wage} / {job.wage_type}</div>}
+                </div>
+                {appliedIds.has(job.id) ? (
+                  team ? (
+                    <span className="font-bold" style={{ color: 'var(--neel)' }}>{team.status}</span>
+                  ) : (
+                    <button type="button" onClick={() => formTeam(job.id)} className="h-12 px-4 rounded-xl" style={{ background: 'var(--neel)', color: 'white' }}>
+                      {t('formTeam', lang)}
+                    </button>
+                  )
+                ) : (
+                  <button type="button" onClick={() => apply(job.id)} className="h-12 px-4 rounded-xl" style={{ background: 'var(--neel)', color: 'white' }}>
+                    {t('apply', lang)}
+                  </button>
+                )}
+              </div>
+              {team && (
+                <div className="mt-4">
+                  <strong>{t('teamSlots', lang)}: {team.members.length}/{team.target_size}</strong>
+                  <div className="flex gap-2 my-3">
+                    {Array.from({ length: team.target_size }).map((_, index) => {
+                      const member = team.members[index];
+                      return (
+                        <div key={index} className="w-14 h-14 rounded-full flex flex-col items-center justify-center border" style={{ borderColor: 'var(--rekha)' }}>
+                          <span>{member ? member.full_name?.slice(0, 2) : '+'}</span>
+                          <span>{member ? '✓' : t('waiting', lang)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {team.status === 'forming' && rows.map((worker) => (
+                    <div key={worker.worker_id} className="flex justify-between items-center py-3 border-t" style={{ borderColor: 'var(--rekha)' }}>
+                      <span>{worker.full_name} · {worker.match_score}%</span>
+                      <button type="button" onClick={() => invite(team.id, worker.worker_id)} className="h-12 px-4 rounded-xl" style={{ background: 'var(--neel)', color: 'white' }}>
+                        {t('invite', lang)}
+                      </button>
+                    </div>
+                  ))}
+                  {team.status === 'ready' && (
+                    <button type="button" onClick={() => submitTeam(team.id)} className="h-14 w-full rounded-xl" style={{ background: 'var(--neel)', color: 'white' }}>
+                      {t('submitTeam', lang)}
+                    </button>
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
       <BottomNav role="worker" lang={lang} active="work" />
     </main>

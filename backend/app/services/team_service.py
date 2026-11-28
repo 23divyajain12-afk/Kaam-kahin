@@ -146,7 +146,6 @@ def create_team(db: Session, user: User, job_id: UUID, target_size: int) -> dict
     db.refresh(team)
     return _team_to_dict(db, team)
 
-
 def get_team(db: Session, user: User, team_id: UUID) -> dict:
     team = db.get(Team, team_id)
     if not team:
