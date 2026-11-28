@@ -112,7 +112,7 @@ Only one proposal per assignment may be `pending` at a time. A counter creates v
 - `agreement_confirmations`: one row per party per proposal.
 - `agreements`: current finalized result, pointing at the accepted proposal.
 - A proposal becomes an agreement when every required party confirmed **the same proposal id** (amount + payment basis + wage type are immutable on a proposal).
-- Required parties: employer + each assignment member. Team leader may submit on behalf, but each member still confirms. *(Open decision: allow leader-only confirmation for large teams.)*
+- Required parties: employer + each accepted assignment member. The proposal submitter's assent is recorded with the proposal; every other required party confirms it explicitly. A counterproposal records the counterproposer's assent in the same way. The submitter cannot use the confirm endpoint to act as the other side.
 - Payment basis is a required enum: `per_worker`, `per_team`, `per_unit`, `fixed_project`.
 - Any change after `agreed` creates a new proposal and requires fresh confirmation.
 

@@ -17,6 +17,7 @@ from app.routes.notifications import router as notifications_router
 from app.routes.profiles import router as profiles_router
 from app.routes.teams import router as teams_router
 from app.routes.assignments import router as assignments_router
+from app.routes.agreements import router as agreements_router
 from app.seed import run_seed
 
 logging.basicConfig(level=logging.INFO)
@@ -61,3 +62,4 @@ app.include_router(jobs_router)
 app.include_router(notifications_router)
 app.include_router(teams_router)
 app.include_router(assignments_router)
+app.include_router(agreements_router)

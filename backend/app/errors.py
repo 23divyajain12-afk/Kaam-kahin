@@ -143,6 +143,56 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mr": "टीमला आधी मंजुरी मिळावी.",
         "en": "The team must be approved first.",
     },
+    "CONTACTS_LOCKED": {
+        "hi": "नंबर देखने के लिए पहले सहमति ज़रूरी है।",
+        "mr": "नंबर पाहण्यासाठी आधी संमती आवश्यक आहे.",
+        "en": "Contacts are locked until consent is given.",
+    },
+    "INVALID_ASSIGNMENT_STATE": {
+        "hi": "इस नियुक्ति की स्थिति में यह बदलाव नहीं हो सकता।",
+        "mr": "या नियुक्तीच्या स्थितीत हा बदल करता येणार नाही.",
+        "en": "This action is not allowed in the assignment's current state.",
+    },
+    "INVALID_PROPOSAL": {
+        "hi": "भाव का प्रस्ताव सही नहीं है।",
+        "mr": "भावाचा प्रस्ताव योग्य नाही.",
+        "en": "The proposal details are invalid.",
+    },
+    "INVALID_PROPOSAL_STATE": {
+        "hi": "इस प्रस्ताव का जवाब पहले ही दिया जा चुका है।",
+        "mr": "या प्रस्तावाला आधीच उत्तर दिले आहे.",
+        "en": "This proposal is no longer pending.",
+    },
+    "PENDING_PROPOSAL_EXISTS": {
+        "hi": "एक भाव प्रस्ताव का जवाब बाकी है।",
+        "mr": "एका भाव प्रस्तावाचे उत्तर बाकी आहे.",
+        "en": "A proposal is already awaiting a response.",
+    },
+    "PROPOSER_CANNOT_CONFIRM": {
+        "hi": "प्रस्ताव भेजने वाला खुद उसे मंजूर नहीं कर सकता।",
+        "mr": "प्रस्ताव पाठवणारा स्वतः तो मंजूर करू शकत नाही.",
+        "en": "The proposer cannot confirm their own proposal.",
+    },
+    "PROPOSAL_ECHO_MISMATCH": {
+        "hi": "रकम या भुगतान का तरीका प्रस्ताव से मेल नहीं खाता।",
+        "mr": "रक्कम किंवा पैसे देण्याची पद्धत प्रस्तावाशी जुळत नाही.",
+        "en": "The amount or payment basis does not match the proposal.",
+    },
+    "ALREADY_RESPONDED": {
+        "hi": "आप इस प्रस्ताव का जवाब दे चुके हैं।",
+        "mr": "तुम्ही या प्रस्तावाला उत्तर दिले आहे.",
+        "en": "You have already responded to this proposal.",
+    },
+    "AGREEMENT_PARTY_REQUIRED": {
+        "hi": "केवल चुने गए पक्ष इस प्रस्ताव पर कार्रवाई कर सकते हैं।",
+        "mr": "फक्त निवडलेले पक्ष या प्रस्तावावर कृती करू शकतात.",
+        "en": "Only assignment parties can act on this proposal.",
+    },
+    "AGREEMENT_ALREADY_CONFIRMED": {
+        "hi": "यह भाव पहले ही पक्का हो चुका है। नया प्रस्ताव भेजें।",
+        "mr": "हा भाव आधीच पक्का झाला आहे. नवीन प्रस्ताव पाठवा.",
+        "en": "This agreement is already confirmed. Submit a new proposal.",
+    },
 }
 
 

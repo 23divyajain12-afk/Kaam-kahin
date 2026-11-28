@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
@@ -13,13 +13,16 @@ from app.models import (
     Assignment,
     AssignmentMember,
     AuditLog,
+    Agreement,
     Job,
     JobApplication,
+    ContactPermission,
     Team,
     TeamMember,
     User,
 )
 from app.services import notification_service
+from app.services import contact_service
 
 
 def _require_employer(db: Session, user: User) -> None:
@@ -249,16 +252,34 @@ def get_assignment(db: Session, user: User, assignment_id: UUID) -> dict:
     if not is_employer and member is None:
         raise AppError(403, "FORBIDDEN")
 
-    members = db.scalars(
-        select(AssignmentMember).where(AssignmentMember.assignment_id == assignment.id)
+    members = db.execute(
+        select(AssignmentMember, User)
+        .join(User, User.id == AssignmentMember.worker_id)
+        .where(AssignmentMember.assignment_id == assignment.id)
     ).all()
+    job = db.get(Job, assignment.job_id)
+    employer = db.get(User, assignment.employer_id)
+    agreement = db.scalar(select(Agreement).where(Agreement.assignment_id == assignment.id))
     return {
         "id": str(assignment.id),
         "job_id": str(assignment.job_id),
         "employer_id": str(assignment.employer_id),
         "team_id": str(assignment.team_id) if assignment.team_id else None,
         "status": assignment.status,
-        "member_ids": [str(member.worker_id) for member in members],
+        "job_title": job.title if job else None,
+        "job_area": job.area if job else None,
+        "employer_name": employer.full_name if employer else None,
+        "members": [
+            {
+                "worker_id": str(member.worker_id),
+                "full_name": worker.full_name,
+                "accepted_at": member.accepted_at.isoformat() if member.accepted_at else None,
+                "declined": member.accepted_at is None and assignment.status != "pending_confirmation",
+            }
+            for member, worker in members
+        ],
+        "member_ids": [str(member.worker_id) for member, _ in members],
+        "agreement_id": str(agreement.id) if agreement else None,
         "created_at": assignment.created_at.isoformat() if assignment.created_at else None,
     }
 
@@ -278,3 +299,206 @@ def list_my_assignments(db: Session, user: User) -> list[dict]:
     else:
         return []
     return [get_assignment(db, user, assignment.id) for assignment in assignments]
+
+
+def _record_assignment_state(db: Session, user: User, assignment: Assignment, action: str, previous: str) -> None:
+    db.add(
+        AuditLog(
+            actor_id=user.id,
+            actor_type="user",
+            action=action,
+            entity_type="assignment",
+            entity_id=assignment.id,
+            before={"status": previous},
+            after={"status": assignment.status},
+        )
+    )
+
+
+def accept_assignment(db: Session, user: User, assignment_id: UUID) -> dict:
+    assignment = db.get(Assignment, assignment_id)
+    if not assignment:
+        raise AppError(404, "NOT_FOUND")
+    member = db.get(AssignmentMember, (assignment.id, user.id))
+    if not user.is_worker or member is None:
+        raise AppError(403, "FORBIDDEN")
+    if assignment.status not in ("pending_confirmation", "contacts_unlocked"):
+        raise AppError(400, "INVALID_ASSIGNMENT_STATE")
+    if member.accepted_at is not None:
+        return get_assignment(db, user, assignment.id)
+
+    now = datetime.now(timezone.utc)
+    member.accepted_at = now
+    contact_service.create_assignment_permissions(db, assignment, user.id)
+    notification_service.create_notification(
+        db,
+        user_id=assignment.employer_id,
+        notif_type="assignment_contact_unlocked",
+        title="कामगार ने सहमति दी",
+        body=f"{user.full_name} ने काम स्वीकार किया। संपर्क खुल गया है।",
+        entity_type="assignment",
+        entity_id=assignment.id,
+    )
+    db.add(
+        AuditLog(
+            actor_id=user.id,
+            actor_type="user",
+            action="assignment.member.accepted",
+            entity_type="assignment",
+            entity_id=assignment.id,
+            before={"worker_id": str(user.id), "accepted_at": None},
+            after={"worker_id": str(user.id), "accepted_at": now.isoformat()},
+        )
+    )
+    db.add(
+        AuditLog(
+            actor_id=user.id,
+            actor_type="user",
+            action="assignment.contacts_unlocked",
+            entity_type="assignment",
+            entity_id=assignment.id,
+            before={"active": False, "worker_id": str(user.id)},
+            after={
+                "active": True,
+                "permission_pairs": [
+                    [str(assignment.employer_id), str(user.id)],
+                    [str(user.id), str(assignment.employer_id)],
+                ],
+            },
+        )
+    )
+    if assignment.status == "pending_confirmation":
+        previous = assignment.status
+        assignment.status = "contacts_unlocked"
+        _record_assignment_state(db, user, assignment, "assignment.status.contacts_unlocked", previous)
+
+    db.commit()
+    db.refresh(assignment)
+    return get_assignment(db, user, assignment.id)
+
+
+def _cancel_assignment(db: Session, assignment: Assignment, user: User, reason: str) -> None:
+    previous = assignment.status
+    assignment.status = "cancelled"
+    assignment.cancelled_by = user.id
+    assignment.cancel_reason = reason
+    _record_assignment_state(db, user, assignment, "assignment.status.cancelled", previous)
+    contact_service.revoke_assignment_permissions(db, assignment, user)
+    job = db.get(Job, assignment.job_id)
+    if job and job.status in ("partially_filled", "filled"):
+        previous_job_status = job.status
+        job.status = "published"
+        job.workers_filled = 0
+        db.add(
+            AuditLog(
+                actor_id=user.id,
+                actor_type="user",
+                action="job.status.reopened",
+                entity_type="job",
+                entity_id=job.id,
+                before={"status": previous_job_status},
+                after={"status": "published"},
+            )
+        )
+
+
+def decline_assignment(db: Session, user: User, assignment_id: UUID) -> dict:
+    assignment = db.get(Assignment, assignment_id)
+    if not assignment:
+        raise AppError(404, "NOT_FOUND")
+    member = db.get(AssignmentMember, (assignment.id, user.id))
+    if not user.is_worker or member is None:
+        raise AppError(403, "FORBIDDEN")
+    if assignment.status not in ("pending_confirmation", "contacts_unlocked"):
+        raise AppError(400, "INVALID_ASSIGNMENT_STATE")
+
+    now = datetime.now(timezone.utc)
+    was_accepted = member.accepted_at is not None
+    member_accepted_at = member.accepted_at
+    db.delete(member)
+    db.add(
+        AuditLog(
+            actor_id=user.id,
+            actor_type="user",
+            action="assignment.member.declined",
+            entity_type="assignment",
+            entity_id=assignment.id,
+            before={"worker_id": str(user.id), "accepted_at": member_accepted_at.isoformat() if member_accepted_at else None},
+            after={"worker_id": str(user.id), "removed_at": now.isoformat()},
+        )
+    )
+    if was_accepted:
+        permissions = db.scalars(
+            select(ContactPermission).where(
+                ContactPermission.assignment_id == assignment.id,
+                ContactPermission.revoked_at.is_(None),
+                (
+                    (ContactPermission.viewer_id == user.id)
+                    | (ContactPermission.target_id == user.id)
+                ),
+            )
+        ).all()
+        for permission in permissions:
+            permission.revoked_at = now
+        db.add(
+            AuditLog(
+                actor_id=user.id,
+                actor_type="user",
+                action="assignment.contacts_revoked",
+                entity_type="assignment",
+                entity_id=assignment.id,
+                before={"worker_id": str(user.id), "active_permissions": len(permissions)},
+                after={"revoked_at": now.isoformat()},
+            )
+        )
+
+    application = db.scalar(
+        select(JobApplication).where(
+            JobApplication.job_id == assignment.job_id,
+            JobApplication.worker_id == user.id,
+        )
+    )
+    if application:
+        application.status = "submitted"
+
+    remaining = db.scalar(
+        select(func.count()).select_from(AssignmentMember).where(AssignmentMember.assignment_id == assignment.id)
+    ) or 0
+    if remaining == 0:
+        _cancel_assignment(db, assignment, user, "all_members_declined")
+
+    job = db.get(Job, assignment.job_id)
+    if job:
+        notification_service.create_notification(
+            db,
+            user_id=assignment.employer_id,
+            notif_type="assignment_member_declined",
+            title="कामगार ने काम मना किया",
+            body=job.title or job.area,
+            entity_type="assignment",
+            entity_id=assignment.id,
+        )
+    db.commit()
+    db.refresh(assignment)
+    return {
+        "id": str(assignment.id),
+        "status": assignment.status,
+        "member_ids": [
+            str(member.worker_id)
+            for member in db.scalars(select(AssignmentMember).where(AssignmentMember.assignment_id == assignment.id)).all()
+        ],
+    }
+
+
+def cancel_assignment(db: Session, user: User, assignment_id: UUID) -> dict:
+    assignment = db.get(Assignment, assignment_id)
+    if not assignment:
+        raise AppError(404, "NOT_FOUND")
+    if assignment.employer_id != user.id:
+        raise AppError(403, "FORBIDDEN")
+    if assignment.status in ("cancelled", "completed"):
+        raise AppError(400, "INVALID_ASSIGNMENT_STATE")
+    _cancel_assignment(db, assignment, user, "cancelled_by_employer")
+    db.commit()
+    db.refresh(assignment)
+    return get_assignment(db, user, assignment.id)
