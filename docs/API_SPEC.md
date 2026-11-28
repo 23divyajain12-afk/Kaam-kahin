@@ -114,7 +114,7 @@ Validation: mobile must match `^[6-9]\d{9}$` (stored as `+91…`); password at l
 | `/agreements/{proposal_id}/reject` | POST | Reject, optionally with `counter` body |
 | `/assignments/{id}/agreement` | GET | Current agreement + proposal history |
 
-Validation: proposer cannot confirm their own proposal as the other party; only assignment parties may call; proposal must be `pending`; amount/basis shown in the confirm request must match the stored proposal.
+Validation: only assignment parties may call; proposal must be `pending`; amount/basis shown in the confirm request must match the stored proposal. Proposal creation records the submitter's assent; the submitter cannot use the confirm endpoint to act as the other side. A counterproposal records the counterproposer's assent and requires fresh confirmation from every other required party.
 
 ## Payments and complaints
 
