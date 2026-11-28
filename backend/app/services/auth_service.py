@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import func, select
@@ -104,14 +105,18 @@ def login(
 ) -> tuple[User, str, str]:
     now = datetime.now(timezone.utc)
     window_start = now - timedelta(minutes=config.LOGIN_LOCK_MINUTES)
+    try:
+        ip_address = str(ipaddress.ip_address(ip)) if ip else None
+    except ValueError:
+        ip_address = None
 
     # Per-IP rate limit check (20 failed attempts per IP in lock window)
-    if ip:
+    if ip_address:
         ip_failures = db.scalar(
             select(func.count())
             .select_from(LoginAttempt)
             .where(
-                LoginAttempt.ip == ip,
+                LoginAttempt.ip == ip_address,
                 LoginAttempt.success.is_(False),
                 LoginAttempt.created_at >= window_start,
             )
@@ -122,18 +127,18 @@ def login(
     try:
         mobile_e164 = normalize_mobile(mobile)
     except AppError:
-        db.add(LoginAttempt(mobile=mobile, ip=ip, success=False))
+        db.add(LoginAttempt(mobile=mobile, ip=ip_address, success=False))
         db.commit()
         raise AppError(401, "INVALID_CREDENTIALS")
 
     user = db.scalar(select(User).where(User.mobile == mobile_e164))
     if user and user.locked_until and user.locked_until > now:
-        db.add(LoginAttempt(mobile=mobile_e164, ip=ip, success=False))
+        db.add(LoginAttempt(mobile=mobile_e164, ip=ip_address, success=False))
         db.commit()
         raise AppError(429, "TOO_MANY_ATTEMPTS")
 
     if not user or user.status != "active" or not verify_password(password, user.password_hash):
-        db.add(LoginAttempt(mobile=mobile_e164, ip=ip, success=False))
+        db.add(LoginAttempt(mobile=mobile_e164, ip=ip_address, success=False))
         if user:
             user.failed_login_count = (user.failed_login_count or 0) + 1
             if user.failed_login_count >= config.LOGIN_MAX_ATTEMPTS:
@@ -144,7 +149,7 @@ def login(
         raise AppError(401, "INVALID_CREDENTIALS")
 
     # Success
-    db.add(LoginAttempt(mobile=mobile_e164, ip=ip, success=True))
+    db.add(LoginAttempt(mobile=mobile_e164, ip=ip_address, success=True))
     user.failed_login_count = 0
     user.locked_until = None
     user.last_login_at = now

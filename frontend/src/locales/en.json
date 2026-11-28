@@ -65,5 +65,16 @@
   "errMobileInvalid": "Mobile number must be 10 digits",
   "errPasswordShort": "Password must be at least 6 characters",
   "errNameRequired": "Please enter your name",
-  "errConsentRequired": "Please accept the terms to continue"
+  "errConsentRequired": "Please accept the terms to continue",
+  "findWork": "Find work",
+  "employerWork": "My job posts",
+  "myWork": "My work",
+  "notifications": "Notifications",
+  "apply": "Apply",
+  "applied": "Applied",
+  "applicants": "applicants",
+  "postWork": "Post work",
+  "noJobs": "No jobs nearby.",
+  "noPostedJobs": "You have no job posts.",
+  "noNotifications": "No notifications."
 }

@@ -65,5 +65,16 @@
   "errMobileInvalid": "नंबर 10 अंकों का होना चाहिए",
   "errPasswordShort": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
   "errNameRequired": "कृपया अपना नाम लिखें",
-  "errConsentRequired": "आगे बढ़ने के लिए नियम स्वीकार करें"
+  "errConsentRequired": "आगे बढ़ने के लिए नियम स्वीकार करें",
+  "findWork": "काम खोजें",
+  "employerWork": "मेरे काम पोस्ट",
+  "myWork": "मेरा काम",
+  "notifications": "सूचनाएँ",
+  "apply": "आवेदन करें",
+  "applied": "आवेदन हो गया",
+  "applicants": "आवेदक",
+  "postWork": "काम पोस्ट करें",
+  "noJobs": "पास में कोई काम नहीं है।",
+  "noPostedJobs": "आपकी कोई काम पोस्ट नहीं है।",
+  "noNotifications": "कोई सूचना नहीं है।"
 }

@@ -4,6 +4,11 @@ from __future__ import annotations
 
 import os
 import secrets
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 
 def _env(key: str, default: str = "") -> str:
