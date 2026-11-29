@@ -89,6 +89,7 @@ pending_confirmation → contacts_unlocked → negotiating → agreement_confirm
         → assigned → in_progress → completed
                   \→ cancelled (from any pre-completed state)
 ```
+Starting is employer-only from `assigned`; completion is allowed from `in_progress` by the employer or team leader. Assignment and job lifecycle changes are audited and notify assignment parties. Completion sends a rating prompt to each accepted member and the employer.
 
 ### Price proposal
 `pending → accepted | rejected | countered | superseded | expired`

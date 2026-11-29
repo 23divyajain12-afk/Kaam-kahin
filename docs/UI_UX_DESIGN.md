@@ -336,6 +336,8 @@ After completion: a full-screen question, one at a time.
 4. Read-back: "रमेश को 5 सितारे। भेजें?"
 
 Ratings are shown on profiles as a number with count ("4.6 · 23 काम") and the most recent short comments.
+The category step offers up to three yes/no prompts. A review can be reported from the comment card; flagged reviews immediately stop contributing to the profile averages. On completed work, My work shows "Rate now" until the current party has rated every required counterpart.
+The assignment detail shows "Paid" for a payer's claim and "Received" for its payee. These payment actions do not alter the agreement slip.
 
 ## 7. Components
 

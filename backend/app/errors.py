@@ -193,6 +193,86 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mr": "हा भाव आधीच पक्का झाला आहे. नवीन प्रस्ताव पाठवा.",
         "en": "This agreement is already confirmed. Submit a new proposal.",
     },
+    "RATING_REQUIRES_COMPLETED": {
+        "hi": "रेटिंग देने से पहले काम पूरा होना चाहिए।",
+        "mr": "रेटिंग देण्यापूर्वी काम पूर्ण झाले पाहिजे.",
+        "en": "The assignment must be completed before it can be rated.",
+    },
+    "WORKERS_CANNOT_RATE_WORKERS": {
+        "hi": "कामगार एक-दूसरे को रेटिंग नहीं दे सकते।",
+        "mr": "कामगार एकमेकांना रेटिंग देऊ शकत नाहीत.",
+        "en": "Workers cannot rate other workers.",
+    },
+    "INVALID_REVIEWEE": {
+        "hi": "इस काम के लिए यह रेटिंग पाने वाला सही नहीं है।",
+        "mr": "या कामासाठी हा रेटिंग घेणारा योग्य नाही.",
+        "en": "This person cannot be rated for this assignment.",
+    },
+    "INVALID_RATING_CATEGORIES": {
+        "hi": "रेटिंग के चुने गए विषय सही नहीं हैं।",
+        "mr": "रेटिंगसाठी निवडलेले विषय योग्य नाहीत.",
+        "en": "The selected rating categories are invalid.",
+    },
+    "INVALID_RATING": {
+        "hi": "रेटिंग 1 से 5 सितारों के बीच होनी चाहिए।",
+        "mr": "रेटिंग 1 ते 5 तार्‍यांदरम्यान असावी.",
+        "en": "A rating must be between 1 and 5.",
+    },
+    "INVALID_PROFILE_ROLE": {
+        "hi": "प्रोफ़ाइल की भूमिका सही नहीं है।",
+        "mr": "प्रोफाइलची भूमिका योग्य नाही.",
+        "en": "The profile role is invalid.",
+    },
+    "DUPLICATE_RATING": {
+        "hi": "आप इस व्यक्ति को इस काम के लिए पहले ही रेट कर चुके हैं।",
+        "mr": "तुम्ही या व्यक्तीला या कामासाठी आधीच रेट केले आहे.",
+        "en": "You have already rated this person for this assignment.",
+    },
+    "RATING_EDIT_WINDOW_CLOSED": {
+        "hi": "रेटिंग बदलने का 24 घंटे का समय खत्म हो गया है।",
+        "mr": "रेटिंग बदलण्याची 24 तासांची वेळ संपली आहे.",
+        "en": "The 24-hour rating edit window has closed.",
+    },
+    "INVALID_MODERATION_ACTION": {
+        "hi": "रेटिंग के लिए मॉडरेशन कार्रवाई सही नहीं है।",
+        "mr": "रेटिंगसाठी मॉडरेशन कृती योग्य नाही.",
+        "en": "The rating moderation action is invalid.",
+    },
+    "INVALID_COMPLAINT_CATEGORY": {
+        "hi": "शिकायत का विषय सही नहीं है।",
+        "mr": "तक्रारीचा विषय योग्य नाही.",
+        "en": "The complaint category is invalid.",
+    },
+    "INVALID_COMPLAINT_TARGET": {
+        "hi": "शिकायत में चुना गया व्यक्ति इस काम का पक्ष नहीं है।",
+        "mr": "तक्रारीत निवडलेली व्यक्ती या कामातील पक्ष नाही.",
+        "en": "The complaint target is not a party to this assignment.",
+    },
+    "CANNOT_REPORT_OWN_RATING": {
+        "hi": "आप अपनी रेटिंग की शिकायत नहीं कर सकते।",
+        "mr": "तुम्ही स्वतःच्या रेटिंगची तक्रार करू शकत नाही.",
+        "en": "You cannot report your own rating.",
+    },
+    "RATING_NOT_PUBLISHED": {
+        "hi": "यह रेटिंग प्रकाशित नहीं है।",
+        "mr": "ही रेटिंग प्रकाशित नाही.",
+        "en": "This rating is not published.",
+    },
+    "INVALID_PAYMENT_PARTY": {
+        "hi": "भुगतान पाने वाला इस नियुक्ति का स्वीकार किया हुआ पक्ष नहीं है।",
+        "mr": "पैसे घेणारा या नियुक्तीतील स्वीकारलेला पक्ष नाही.",
+        "en": "The payee is not an accepted party to this assignment.",
+    },
+    "INVALID_PAYMENT": {
+        "hi": "भुगतान की रकम सही नहीं है।",
+        "mr": "देयकाची रक्कम योग्य नाही.",
+        "en": "The payment amount is invalid.",
+    },
+    "INVALID_PAYMENT_STATE": {
+        "hi": "इस भुगतान की स्थिति में यह बदलाव नहीं हो सकता।",
+        "mr": "या देयकाच्या स्थितीत हा बदल करता येणार नाही.",
+        "en": "This action is not allowed in the payment's current state.",
+    },
 }
 
 

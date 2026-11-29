@@ -18,6 +18,9 @@ from app.routes.profiles import router as profiles_router
 from app.routes.teams import router as teams_router
 from app.routes.assignments import router as assignments_router
 from app.routes.agreements import router as agreements_router
+from app.routes.ratings import router as ratings_router
+from app.routes.complaints import router as complaints_router
+from app.routes.payments import router as payments_router
 from app.seed import run_seed
 
 logging.basicConfig(level=logging.INFO)
@@ -63,3 +66,6 @@ app.include_router(notifications_router)
 app.include_router(teams_router)
 app.include_router(assignments_router)
 app.include_router(agreements_router)
+app.include_router(ratings_router)
+app.include_router(complaints_router)
+app.include_router(payments_router)

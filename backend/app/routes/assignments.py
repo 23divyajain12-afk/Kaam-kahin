@@ -52,6 +52,16 @@ def cancel_assignment(assignment_id: UUID, user: User = Depends(get_current_user
     return assignment_service.cancel_assignment(db, user, assignment_id)
 
 
+@router.post("/assignments/{assignment_id}/start")
+def start_assignment(assignment_id: UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return assignment_service.start_assignment(db, user, assignment_id)
+
+
+@router.post("/assignments/{assignment_id}/complete")
+def complete_assignment(assignment_id: UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return assignment_service.complete_assignment(db, user, assignment_id)
+
+
 @router.get("/assignments/{assignment_id}/contacts")
 def get_contacts(assignment_id: UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return contact_service.get_contacts(db, user, assignment_id)

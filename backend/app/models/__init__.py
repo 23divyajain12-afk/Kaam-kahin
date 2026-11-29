@@ -111,6 +111,7 @@ class WorkerProfile(Base):
     )
     rating_avg = Column(Numeric(3, 2), default=0)
     rating_count = Column(Integer, default=0)
+    rating_categories = Column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -135,6 +136,7 @@ class EmployerProfile(Base):
     address_text = Column(Text)
     rating_avg = Column(Numeric(3, 2), default=0)
     rating_count = Column(Integer, default=0)
+    rating_categories = Column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
