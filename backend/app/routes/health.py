@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from sqlalchemy import text
 
 from app import config
+from app.ai import providers
 from app.database import engine, db_available
 
 router = APIRouter(prefix="/api")
@@ -22,16 +23,8 @@ def _check_db() -> str:
         return "error"
 
 
-def _check_stt() -> str:
-    return "ok" if config.SARVAM_API_KEY else "not_configured"
-
-
-def _check_tts() -> str:
-    return "ok" if config.SARVAM_API_KEY else "not_configured"
-
-
 def _check_llm() -> str:
-    return "ok" if config.GEMINI_API_KEY else "not_configured"
+    return providers.language_model.status
 
 
 def _check_geocoding() -> str:
@@ -42,8 +35,6 @@ def _check_geocoding() -> str:
 def health():
     services = {
         "database": _check_db(),
-        "stt": _check_stt(),
-        "tts": _check_tts(),
         "llm": _check_llm(),
         "geocoding": _check_geocoding(),
     }

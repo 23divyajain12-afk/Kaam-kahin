@@ -26,6 +26,7 @@ users ─┬─ worker_profiles ─┬─ worker_skills ── skills
                                 ├─ complaints
                                 └─ ratings
 users ── notifications, conversations ── conversation_messages, pending_actions
+translation_cache (source hash, target language, translated result)
 audit_log (all entities)
 ```
 
@@ -377,6 +378,16 @@ CREATE TABLE pending_actions (
   resolved_at TIMESTAMPTZ,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE TABLE translation_cache (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  source_hash     VARCHAR(64) NOT NULL,         -- SHA-256; original source text is not cached
+  target_language TEXT NOT NULL CHECK (target_language IN ('hi','mr','en')),
+  translated_text TEXT NOT NULL,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (source_hash, target_language)
+);
+CREATE INDEX ON translation_cache (created_at DESC);
 
 CREATE TABLE audit_log (
   id          BIGSERIAL PRIMARY KEY,

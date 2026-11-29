@@ -609,6 +609,29 @@ class PendingAction(Base):
     )
 
 
+class TranslationCache(Base):
+    __tablename__ = "translation_cache"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    source_hash = Column(String(64), nullable=False)
+    target_language = Column(String(2), nullable=False)
+    translated_text = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "source_hash",
+            "target_language",
+            name="uq_translation_cache_source_target",
+        ),
+        CheckConstraint(
+            "target_language IN ('hi','mr','en')",
+            name="ck_translation_cache_target_language",
+        ),
+        Index("ix_translation_cache_created", created_at.desc()),
+    )
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
 

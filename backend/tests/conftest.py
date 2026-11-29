@@ -1,4 +1,4 @@
-"""Pytest fixtures: supports SQLite in-memory by default or TEST_DATABASE_URL."""
+"""Pytest fixtures; all database-backed tests require PostgreSQL TEST_DATABASE_URL."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import BigInteger, create_engine, event
 from sqlalchemy.dialects.postgresql import ARRAY, INET, JSONB, UUID
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import Session, sessionmaker
 from app.database import get_db
@@ -28,6 +29,8 @@ def db_session() -> Generator[Session, None, None]:
     test_url = os.environ.get("TEST_DATABASE_URL")
     if not test_url:
         raise RuntimeError("TEST_DATABASE_URL is required; SQLite test runs are disabled")
+    if make_url(test_url).get_backend_name() != "postgresql":
+        raise RuntimeError("TEST_DATABASE_URL must use PostgreSQL; SQLite test runs are disabled")
     engine = create_engine(test_url)
 
     Base.metadata.create_all(bind=engine)

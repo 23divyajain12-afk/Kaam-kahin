@@ -46,9 +46,8 @@ Rules:
 | Tool | Role | Gated | Purpose |
 |---|---|---|---|
 | `get_user_profile` | both | no | Read own profile |
-| `update_profile` | both | no | Update fields (agent reads back before saving for name/mobile-affecting fields) |
+| `update_profile` | both | no | Update the current user's permitted profile fields |
 | `update_skills` | worker | no | Add/remove skills by voice ("मुझे टाइल का काम भी आता है"); reads the new list back; reversible, so not gated |
-| `detect_location` | both | no | Ask client for location permission or resolve spoken area |
 | `create_job_draft` | employer | no | Fill/modify a draft |
 | `publish_job` | employer | **yes** | Publish draft |
 | `search_jobs` | worker | no | Nearby jobs |
@@ -59,7 +58,6 @@ Rules:
 | `respond_to_invitation` | worker | **yes** | Accept or reject invitation |
 | `approve_team` | employer | **yes** | Approve team |
 | `confirm_assignment` | worker | **yes** | Accept selection and consent to number sharing |
-| `unlock_contacts` | system | **yes** | Only triggered by both confirmations |
 | `submit_price_proposal` | both | **yes** | Submit agreed price |
 | `confirm_price` | both | **yes** | Confirm proposal |
 | `get_agreement_status` | both | no | Read |
@@ -78,12 +76,12 @@ Agent: calls submit_price_proposal(800, per_day, per_worker)
 Backend: creates pending_action, returns readback:
    "₹800 per day, per worker, for Painting at Hinjewadi on 29 Nov. Send to the employer?"
 Client: shows confirm card (large Yes / No), speaks the readback with browser speechSynthesis
-User taps Yes (or says "haan" while browser speech recognition is active)
+User taps Yes
 Client: POST /api/actions/{token}/confirm
 Backend: validates user, expiry, single use → executes service → notifies employer
 ```
 
-Voice "yes" detection: the confirm endpoint is only called by the client when the *next* browser speech-recognition result is classified as affirmative **and** a pending action exists for this conversation. The client always offers a tap button. The backend does not trust the model to confirm; it trusts only the endpoint call from the authenticated session.
+Speaking "yes" is ordinary message input and never confirms an action. Only the explicit confirm button calls the confirmation endpoint. The backend does not trust the model to confirm; it trusts only the endpoint call from the authenticated session.
 
 ## 6. Missing-info policy
 
@@ -138,7 +136,7 @@ Note: this example is for "kal" spoken on 29 Nov 2026, so the date resolves to 3
 - **Prompt injection:** job descriptions and user comments are passed as quoted data, never as instructions. The system prompt states that content inside `<data>` tags is untrusted.
 - **No cross-user leakage:** tools query with the authenticated user scope.
 - **Rate limit:** 30 agent turns per user per hour.
-- **Logging:** each turn stored in `conversation_messages` with tool calls, so disputes can be traced.
+- **Logging:** sanitized turns and tool calls are stored in `conversation_messages` for traceability. Mobile numbers and password-like values are redacted before storage or prompting.
 - **Fallback:** if Gemini is unavailable or browser speech is unsupported, the interface shows a clear notice and manual forms remain fully functional.
 - **Provider terms:** check Gemini free-tier terms and rate limits before the demo or production use.
 
@@ -150,6 +148,8 @@ class LLMProvider(Protocol):  async def generate(self, messages, tools) -> LLMRe
 
 Gemini is the only backend AI provider. Its module checks `GEMINI_API_KEY` and registers as `not_configured` instead of raising when the key is absent. `/api/health` reports the LLM status. Speech features use browser APIs and do not require a backend speech provider.
 
+The backend uses the official `google-genai` Python SDK's async Interactions API with `gemini-4-hydrogen`.
+
 ## 11. Browser support
 
 - Speech recognition is supported in Chrome-based browsers over HTTPS; Android Chrome is the target demo browser.
@@ -160,6 +160,6 @@ Gemini is the only backend AI provider. Its module checks `GEMINI_API_KEY` and r
 ## 12. Testing the agent
 
 - Unit-test every tool against the service layer without the LLM.
-- Golden transcripts (Hindi, Marathi, English) for: job creation, worker profile, price proposal, price rejection, rating.
+- Golden transcripts (Hindi, Marathi, English) for: job creation, price proposal missing its payment basis, rating, and `update_skills`.
 - Test that a gated tool called directly by the model never mutates state until `/actions/{token}/confirm`.
 - Test expiry, replay (second confirm), and cross-user token use.

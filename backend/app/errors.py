@@ -273,6 +273,76 @@ MESSAGES: dict[str, dict[str, str]] = {
         "mr": "या देयकाच्या स्थितीत हा बदल करता येणार नाही.",
         "en": "This action is not allowed in the payment's current state.",
     },
+    "AI_PROVIDER_NOT_CONFIGURED": {
+        "hi": "एजेंट की सुविधा अभी सेट नहीं है।",
+        "mr": "एजंटची सुविधा सध्या सेट केलेली नाही.",
+        "en": "The requested AI service is not configured.",
+    },
+    "LLM_REQUEST_FAILED": {
+        "hi": "जवाब तैयार नहीं हो सका। फिर कोशिश करें।",
+        "mr": "उत्तर तयार करता आले नाही. पुन्हा प्रयत्न करा.",
+        "en": "The agent could not prepare a reply. Please try again.",
+    },
+    "LLM_INVALID_RESPONSE": {
+        "hi": "एजेंट का जवाब पढ़ा नहीं जा सका।",
+        "mr": "एजंटचे उत्तर वाचता आले नाही.",
+        "en": "The agent provider returned an invalid response.",
+    },
+    "AGENT_RATE_LIMITED": {
+        "hi": "आपने बहुत संदेश भेजे हैं। थोड़ी देर बाद कोशिश करें।",
+        "mr": "तुम्ही खूप संदेश पाठवले आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.",
+        "en": "You have sent too many messages. Please try again later.",
+    },
+    "CONVERSATION_NOT_FOUND": {
+        "hi": "यह बातचीत नहीं मिली। नई बातचीत शुरू करें।",
+        "mr": "हे संभाषण सापडले नाही. नवीन संभाषण सुरू करा.",
+        "en": "Conversation not found.",
+    },
+    "PENDING_ACTION_NOT_FOUND": {
+        "hi": "यह पुष्टि नहीं मिली।",
+        "mr": "ही पुष्टी सापडली नाही.",
+        "en": "Pending action not found.",
+    },
+    "ACTION_EXPIRED": {
+        "hi": "पुष्टि का समय खत्म हो गया है। फिर से अनुरोध करें।",
+        "mr": "पुष्टीची वेळ संपली. पुन्हा विनंती करा.",
+        "en": "This confirmation has expired. Please request it again.",
+    },
+    "ACTION_ALREADY_RESOLVED": {
+        "hi": "इस पुष्टि का जवाब पहले ही दिया जा चुका है।",
+        "mr": "या पुष्टीला आधीच उत्तर दिले आहे.",
+        "en": "This confirmation has already been resolved.",
+    },
+    "INVALID_TRANSLATION_TEXT": {
+        "hi": "अनुवाद के लिए पाठ खाली नहीं हो सकता और 5,000 अक्षरों से छोटा होना चाहिए।",
+        "mr": "भाषांतरासाठी मजकूर रिकामा नसावा आणि 5,000 अक्षरांपेक्षा लहान असावा.",
+        "en": "Translation text must be non-empty and no longer than 5,000 characters.",
+    },
+    "INVALID_AGENT_MESSAGE": {
+        "hi": "संदेश खाली नहीं हो सकता और 5,000 अक्षरों से छोटा होना चाहिए।",
+        "mr": "संदेश रिकामा नसावा आणि 5,000 अक्षरांपेक्षा लहान असावा.",
+        "en": "The message must be non-empty and no longer than 5,000 characters.",
+    },
+    "AGENT_MAX_STEPS": {
+        "hi": "एक बार में पूरा नहीं हो सका। कृपया थोड़ी और जानकारी दें।",
+        "mr": "एका वेळी पूर्ण करता आले नाही. कृपया थोडी अधिक माहिती द्या.",
+        "en": "The request could not be completed in one turn. Please provide one more detail.",
+    },
+    "AGENT_TOOL_NOT_ALLOWED": {
+        "hi": "यह कार्रवाई आपकी भूमिका या काम की स्थिति में उपलब्ध नहीं है।",
+        "mr": "ही कृती तुमच्या भूमिकेसाठी किंवा कामाच्या स्थितीत उपलब्ध नाही.",
+        "en": "This action is not available for your role or the current state.",
+    },
+    "INVALID_AGENT_TOOL": {
+        "hi": "यह एजेंट कार्रवाई सही नहीं है।",
+        "mr": "ही एजंट कृती योग्य नाही.",
+        "en": "The agent action is invalid.",
+    },
+    "JOB_DETAILS_REQUIRED": {
+        "hi": "काम पोस्ट करने से पहले बाकी जानकारी भरें।",
+        "mr": "काम पोस्ट करण्यापूर्वी उर्वरित माहिती भरा.",
+        "en": "Complete the missing job details before publishing.",
+    },
 }
 
 

@@ -32,7 +32,6 @@ SEED_DEMO_DATA: bool = _env("SEED_DEMO_DATA", "false").lower() == "true"
 LOGIN_MAX_ATTEMPTS: int = int(_env("LOGIN_MAX_ATTEMPTS", "5"))
 LOGIN_LOCK_MINUTES: int = int(_env("LOGIN_LOCK_MINUTES", "15"))
 
-SARVAM_API_KEY: str = _env("SARVAM_API_KEY", "")
 GEMINI_API_KEY: str = _env("GEMINI_API_KEY", "")
 GEOCODING_PROVIDER: str = _env("GEOCODING_PROVIDER", "")
 GEOCODING_API_KEY: str = _env("GEOCODING_API_KEY", "")

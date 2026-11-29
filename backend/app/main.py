@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import config
 from app.errors import AppError, app_error_handler
+from app.routes.agent import router as agent_router
 from app.routes.auth import router as auth_router
 from app.routes.health import router as health_router
 from app.routes.jobs import router as jobs_router
@@ -21,6 +22,7 @@ from app.routes.agreements import router as agreements_router
 from app.routes.ratings import router as ratings_router
 from app.routes.complaints import router as complaints_router
 from app.routes.payments import router as payments_router
+from app.routes.translate import router as translate_router
 from app.seed import run_seed
 
 logging.basicConfig(level=logging.INFO)
@@ -69,3 +71,5 @@ app.include_router(agreements_router)
 app.include_router(ratings_router)
 app.include_router(complaints_router)
 app.include_router(payments_router)
+app.include_router(agent_router)
+app.include_router(translate_router)

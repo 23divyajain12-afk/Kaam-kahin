@@ -1,0 +1,181 @@
+{
+  "job_creation": [
+    {
+      "language": "hi",
+      "user_input": "कल सुबह 9 बजे हिंजेवाड़ी में पाँच पेंटर चाहिए, 700 रुपये रोज़।",
+      "mock_llm_output": {
+        "tool": "create_job_draft",
+        "arguments": {
+          "skill_id": "$painting_skill_id",
+          "title": "पेंटिंग",
+          "workers_required": 5,
+          "work_date": "$tomorrow",
+          "start_time": "09:00",
+          "offered_wage": 700,
+          "wage_type": "per_day",
+          "area": "Hinjewadi"
+        }
+      },
+      "expected_missing_fields": ["payment_basis"]
+    },
+    {
+      "language": "mr",
+      "user_input": "उद्या सकाळी ९ वाजता हिंजवडीत पाच रंगारी हवेत, रोज ७०० रुपये.",
+      "mock_llm_output": {
+        "tool": "create_job_draft",
+        "arguments": {
+          "skill_id": "$painting_skill_id",
+          "title": "रंगकाम",
+          "workers_required": 5,
+          "work_date": "$tomorrow",
+          "start_time": "09:00",
+          "offered_wage": 700,
+          "wage_type": "per_day",
+          "area": "Hinjewadi"
+        }
+      },
+      "expected_missing_fields": ["payment_basis"]
+    },
+    {
+      "language": "en",
+      "user_input": "I need five painters in Hinjewadi tomorrow at 9 AM, 700 rupees per day.",
+      "mock_llm_output": {
+        "tool": "create_job_draft",
+        "arguments": {
+          "skill_id": "$painting_skill_id",
+          "title": "Painting",
+          "workers_required": 5,
+          "work_date": "$tomorrow",
+          "start_time": "09:00",
+          "offered_wage": 700,
+          "wage_type": "per_day",
+          "area": "Hinjewadi"
+        }
+      },
+      "expected_missing_fields": ["payment_basis"]
+    }
+  ],
+  "price_proposal_missing_payment_basis": [
+    {
+      "language": "hi",
+      "user_input": "मैं 800 रुपये रोज़ का भाव देना चाहता हूँ।",
+      "mock_llm_output": {
+        "steps": [
+          {
+            "type": "model_output",
+            "content": [{"type": "text", "text": "यह 800 रुपये रोज़ किसके लिए हैं—हर कामगार या पूरी टीम?"}]
+          }
+        ],
+        "output_text": "यह 800 रुपये रोज़ किसके लिए हैं—हर कामगार या पूरी टीम?"
+      },
+      "expected_tool": null,
+      "missing_fields": ["payment_basis"]
+    },
+    {
+      "language": "mr",
+      "user_input": "मला रोजचे ८०० रुपये द्यायचे आहेत.",
+      "mock_llm_output": {
+        "steps": [
+          {
+            "type": "model_output",
+            "content": [{"type": "text", "text": "हे रोजचे ८०० रुपये प्रत्येक कामगारासाठी आहेत की संपूर्ण टीमसाठी?"}]
+          }
+        ],
+        "output_text": "हे रोजचे ८०० रुपये प्रत्येक कामगारासाठी आहेत की संपूर्ण टीमसाठी?"
+      },
+      "expected_tool": null,
+      "missing_fields": ["payment_basis"]
+    },
+    {
+      "language": "en",
+      "user_input": "I want to offer 800 rupees per day.",
+      "mock_llm_output": {
+        "steps": [
+          {
+            "type": "model_output",
+            "content": [{"type": "text", "text": "Is the 800 rupees per day for each worker or for the whole team?"}]
+          }
+        ],
+        "output_text": "Is the 800 rupees per day for each worker or for the whole team?"
+      },
+      "expected_tool": null,
+      "missing_fields": ["payment_basis"]
+    }
+  ],
+  "rating": [
+    {
+      "language": "hi",
+      "user_input": "मैं रमेश को पाँच में से चार रेटिंग देना चाहता हूँ।",
+      "mock_llm_output": {
+        "tool": "submit_rating",
+        "arguments": {
+          "assignment_id": "$completed_assignment_id",
+          "reviewee_id": "$reviewee_id",
+          "overall": 4,
+          "categories": {},
+          "comment": null
+        }
+      }
+    },
+    {
+      "language": "mr",
+      "user_input": "मला रमेशला पाचपैकी चार रेटिंग द्यायची आहे.",
+      "mock_llm_output": {
+        "tool": "submit_rating",
+        "arguments": {
+          "assignment_id": "$completed_assignment_id",
+          "reviewee_id": "$reviewee_id",
+          "overall": 4,
+          "categories": {},
+          "comment": null
+        }
+      }
+    },
+    {
+      "language": "en",
+      "user_input": "I want to give Ramesh a rating of four out of five.",
+      "mock_llm_output": {
+        "tool": "submit_rating",
+        "arguments": {
+          "assignment_id": "$completed_assignment_id",
+          "reviewee_id": "$reviewee_id",
+          "overall": 4,
+          "categories": {},
+          "comment": null
+        }
+      }
+    }
+  ],
+  "update_skills": [
+    {
+      "language": "hi",
+      "user_input": "मेरे हुनर में पेंटिंग जोड़ें।",
+      "mock_llm_output": {
+        "tool": "update_skills",
+        "arguments": {
+          "skills": [{"skill_id": "$painting_skill_id", "years": 0, "is_primary": true}]
+        }
+      }
+    },
+    {
+      "language": "mr",
+      "user_input": "माझ्या कौशल्यांमध्ये रंगकाम जोडा.",
+      "mock_llm_output": {
+        "tool": "update_skills",
+        "arguments": {
+          "skills": [{"skill_id": "$painting_skill_id", "years": 0, "is_primary": true}]
+        }
+      }
+    },
+    {
+      "language": "en",
+      "user_input": "Add painting to my skills.",
+      "mock_llm_output": {
+        "tool": "update_skills",
+        "arguments": {
+          "skills": [{"skill_id": "$painting_skill_id", "years": 0, "is_primary": true}]
+        }
+      }
+    }
+  ]
+}

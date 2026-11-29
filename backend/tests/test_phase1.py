@@ -9,13 +9,15 @@ from sqlalchemy.orm import Session
 from app.models import AuditLog
 
 
-def test_health_degraded_without_keys(client: TestClient):
+def test_health_degraded_without_keys(client: TestClient, monkeypatch):
+    monkeypatch.setattr("app.ai.providers.language_model.status", "not_configured")
     res = client.get("/api/health")
     assert res.status_code == 200
     data = res.json()
     assert data["status"] == "degraded"
-    assert data["services"]["stt"] == "not_configured"
     assert data["services"]["llm"] == "not_configured"
+    assert "stt" not in data["services"]
+    assert "tts" not in data["services"]
 
 
 def test_signup_and_me(client: TestClient):

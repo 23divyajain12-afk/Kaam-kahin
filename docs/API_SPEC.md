@@ -159,9 +159,12 @@ Example `POST /api/agent/message` request:
 ```json
 {
   "conversation_id": "…",
-  "message": "हमारी बात हो गई है, आठ सौ रुपये रोज़"
+  "message": "हमारी बात हो गई है, आठ सौ रुपये रोज़",
+  "assignment_id": "…"
 }
 ```
+
+`assignment_id` is optional trusted page context sent from an assignment detail view. The server verifies that the authenticated user is the employer or an assignment member before adding it to the conversation context.
 
 Example response:
 
@@ -171,13 +174,15 @@ Example response:
   "reply_text": "₹800 प्रति दिन, प्रति कामगार। क्या मैं यह मालिक को भेज दूँ?",
   "pending_action": {
     "token": "…",
-    "tool": "submit_price_proposal",
-    "summary": { "amount": 800, "wage_type": "per_day", "payment_basis": "per_worker" },
-    "expires_in": 300
+    "tool_name": "submit_price_proposal",
+    "readback": "₹800 प्रति दिन — प्रति कामगार — का भाव प्रस्ताव भेजूँ?",
+    "expires_at": "2026-11-29T10:05:00+00:00"
   },
-  "ui": { "navigate": "/assignments/…/agreement" }
+  "ui_hints": {}
 }
 ```
+
+`pending_action` is `null` when the model did not request a gated action. A draft tool may populate `ui_hints.job_draft`.
 
 Example `POST /api/translate` request and response:
 
