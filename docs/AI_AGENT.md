@@ -4,24 +4,16 @@
 
 The agent is a coordinator that turns spoken or typed requests into calls to backend tools, asks for missing details, and reads back anything important before it happens. It has no database access and no business logic of its own.
 
-## 2. Voice pipeline
+## 2. Browser speech pipeline
 
 ```text
-Mic (push-to-talk, MediaRecorder)
-  → POST /api/voice/process (audio clip)
-  → Sarvam Saaras STT  → transcript + detected language
-  → Agent loop (Gemini function calling)
-  → reply text
-  → Sarvam Bulbul TTS → audio file
-  → client plays audio, shows text and any UI action
+Mic → browser SpeechRecognition (hi-IN / mr-IN / en-IN)
+  → transcript text → POST /api/agent/message
+  → agent loop (Gemini function calling) → reply text
+  → browser speechSynthesis speaks reply; client shows text and any UI action
 ```
 
-Notes:
-- Push-to-talk, not streaming: more reliable on low-end Android and iOS Safari.
-- Record `audio/webm;codecs=opus` where supported, `audio/mp4` on iOS Safari. Server normalizes with ffmpeg to 16 kHz mono wav before STT.
-- Clips are capped at 30 s. Audio is deleted after transcription.
-- Language: use STT-detected language; reply in the same language. Supported: Hindi, Marathi, English.
-- Every spoken reply is also shown as text so workers can read it and so the app works without audio.
+Speech recognition and synthesis run in the browser. No audio is uploaded, stored, or processed by the server. The recognized transcript is sent as text and stored in `conversation_messages`; replies are always shown as text as well as spoken when a suitable browser voice is available. Gemini handles Hindi, Marathi and English directly; there is no separate translation service. An optional cached `/api/translate` endpoint is for job descriptions only.
 
 ## 3. Agent loop
 
@@ -85,13 +77,13 @@ User: "Each worker."
 Agent: calls submit_price_proposal(800, per_day, per_worker)
 Backend: creates pending_action, returns readback:
    "₹800 per day, per worker, for Painting at Hinjewadi on 29 Nov. Send to the employer?"
-Client: shows confirm card (large Yes / No), plays audio
-User taps Yes (or says "haan")
+Client: shows confirm card (large Yes / No), speaks the readback with browser speechSynthesis
+User taps Yes (or says "haan" while browser speech recognition is active)
 Client: POST /api/actions/{token}/confirm
 Backend: validates user, expiry, single use → executes service → notifies employer
 ```
 
-Voice "yes" detection: the confirm endpoint is only called by the client when the *next* STT turn is classified as affirmative **and** a pending action exists for this conversation. The client also always offers a tap button. The backend does not trust the model to confirm; it trusts only the endpoint call from the authenticated session.
+Voice "yes" detection: the confirm endpoint is only called by the client when the *next* browser speech-recognition result is classified as affirmative **and** a pending action exists for this conversation. The client always offers a tap button. The backend does not trust the model to confirm; it trusts only the endpoint call from the authenticated session.
 
 ## 6. Missing-info policy
 
@@ -110,7 +102,7 @@ Today is {date} ({weekday}) in Asia/Kolkata. User language: {lang}. Reply in tha
 in short, simple sentences suitable for someone with low literacy.
 
 You can only act through the provided tools. Never invent job, worker, price or contact data.
-Never reveal a mobile number; the app shows numbers only when allowed.
+Mobile numbers and passwords are never included in prompts. Never reveal a mobile number; the app shows numbers only when allowed.
 For anything that publishes, shares contacts, confirms a price, accepts a team or selection,
 completes a job or submits a rating, call the tool and wait: the user must confirm in the app.
 Ask for one missing detail at a time. Read amounts back before submitting.
@@ -142,24 +134,30 @@ Note: this example is for "kal" spoken on 29 Nov 2026, so the date resolves to 3
 
 ## 9. Safety
 
-- **Passwords:** never captured by voice or chat. Signup and login are typed forms only; the agent has no auth tools and receives no credentials.
+- **Passwords and mobile numbers:** never included in prompts. Signup and login are typed forms only; the agent has no auth tools and receives no credentials.
 - **Prompt injection:** job descriptions and user comments are passed as quoted data, never as instructions. The system prompt states that content inside `<data>` tags is untrusted.
 - **No cross-user leakage:** tools query with the authenticated user scope.
 - **Rate limit:** 30 agent turns per user per hour.
 - **Logging:** each turn stored in `conversation_messages` with tool calls, so disputes can be traced.
-- **Fallback:** if Gemini or Sarvam is unavailable, the voice button shows a clear notice and manual forms remain fully functional.
+- **Fallback:** if Gemini is unavailable or browser speech is unsupported, the interface shows a clear notice and manual forms remain fully functional.
+- **Provider terms:** check Gemini free-tier terms and rate limits before the demo or production use.
 
 ## 10. Provider abstraction
 
 ```python
-class STTProvider(Protocol):  async def transcribe(self, audio: bytes, lang_hint: str|None) -> Transcript: ...
-class TTSProvider(Protocol):  async def speak(self, text: str, lang: str) -> bytes: ...
 class LLMProvider(Protocol):  async def generate(self, messages, tools) -> LLMResponse: ...
 ```
 
-Each provider module checks its env key on import and registers as `not_configured` instead of raising. `/api/health` reports the status.
+Gemini is the only backend AI provider. Its module checks `GEMINI_API_KEY` and registers as `not_configured` instead of raising when the key is absent. `/api/health` reports the LLM status. Speech features use browser APIs and do not require a backend speech provider.
 
-## 11. Testing the agent
+## 11. Browser support
+
+- Speech recognition is supported in Chrome-based browsers over HTTPS; Android Chrome is the target demo browser.
+- iOS Safari speech recognition is unreliable, and Firefox does not provide speech recognition. When recognition is unsupported, offer typing and manual forms.
+- Browser speech recognition uses `hi-IN`, `mr-IN`, or `en-IN` according to the selected language and displays interim transcript text live.
+- A Marathi speech-synthesis voice may be missing. Fall back to a Hindi voice when available, otherwise show the reply as text only.
+
+## 12. Testing the agent
 
 - Unit-test every tool against the service layer without the LLM.
 - Golden transcripts (Hindi, Marathi, English) for: job creation, worker profile, price proposal, price rejection, rating.

@@ -6,6 +6,7 @@ The frontend is a static build served by nginx. It does not need the backend or 
 
 - If the API is unreachable: shows the landing page with a quiet "Server is starting" state.
 - If services are `not_configured`: shows a small setup notice only for those features.
+- Browser speech is capability-detected separately; unsupported browsers get a typing/manual-form fallback.
 - Everything else (landing, language picker, how-it-works, demo job cards) renders normally.
 
 The backend must also boot with zero env vars. Every provider is optional and registers as `not_configured`.
@@ -15,7 +16,7 @@ The backend must also boot with zero env vars. Every provider is optional and re
 | Service | Image | Port | Notes |
 |---|---|---|---|
 | `frontend` | node build → nginx | 3000 | Serves PWA, proxies `/api` to backend |
-| `backend` | python:3.12-slim + ffmpeg | 8000 | FastAPI via uvicorn |
+| `backend` | python:3.12-slim | 8000 | FastAPI via uvicorn |
 | `db` | postgres:16-alpine | 5432 | Local default. Skip when using Supabase |
 
 ### docker-compose.yml
@@ -64,7 +65,6 @@ Compose `env_file` with `required: false` needs Docker Compose v2.24+. Fall back
 
 ```dockerfile
 FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -123,8 +123,7 @@ Important for the frontend build: never bake API keys into the bundle. The brows
 | `COOKIE_SECURE` | `true` behind HTTPS | `false` |
 | `SEED_DEMO_DATA` | Insert demo skills/users/jobs | `false` |
 | `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCK_MINUTES` | Login throttling | 5 and 15 |
-| `SARVAM_API_KEY` | STT and TTS | Voice disabled |
-| `GEMINI_API_KEY` | LLM | Agent disabled |
+| `GEMINI_API_KEY` | LLM for the agent and optional job-description translation | Agent unavailable; manual forms work |
 | `GEOCODING_PROVIDER`, `GEOCODING_API_KEY` | Reverse geocoding | Manual area picker |
 | `CORS_ORIGINS` | Allowed origins | Same-origin only |
 
@@ -161,12 +160,14 @@ Dev mode with hot reload: `docker compose -f docker-compose.yml -f docker-compos
 
 ## 7. HTTPS and the microphone
 
-Browsers allow `getUserMedia` and geolocation only on HTTPS or `localhost`. For a demo on a phone:
+Browser speech recognition and microphone access require a secure context: HTTPS in deployment or `localhost` for development. Geolocation also requires HTTPS or `localhost`. For a demo on a phone:
 
 - Deploy to a host with HTTPS (Render, Railway, Fly.io, a VPS with Caddy), or
 - Use a tunnel (Cloudflare Tunnel, ngrok) to expose `localhost:3000` with HTTPS.
 
 A plain `http://<laptop-ip>:3000` will **not** allow the mic or GPS on a phone.
+
+Use Android Chrome as the demo device: it is the target browser for Web Speech API recognition. Check microphone permission before the demo.
 
 ## 8. Accounts (no OTP, no SMS cost)
 
@@ -180,10 +181,10 @@ Sign-up is name + mobile + password, so there is no SMS provider, no DLT registr
 ## 9. Pre-demo checklist
 
 - [ ] `docker compose up` works on a clean machine with **no** `.env`: landing page visible
-- [ ] Same with `.env` filled: sign-in, voice, location all work
+- [ ] Same with `.env` filled: sign-in, Gemini agent, browser speech (on a supported browser), and location work
 - [ ] HTTPS URL tested on a real phone (mic and GPS)
 - [ ] Seeded demo accounts and a pre-recorded fallback video
 - [ ] Wifi fallback: phone hotspot
 - [ ] Fresh signup, logout, login and wrong-password lockout tested on a phone
-- [ ] Provider API quotas checked (Sarvam, Gemini)
+- [ ] Gemini free-tier terms and API quotas checked
 - [ ] Database backup/dump of the demo state

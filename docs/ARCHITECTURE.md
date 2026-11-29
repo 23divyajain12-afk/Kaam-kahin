@@ -4,7 +4,7 @@
 
 ## 1. Goals and constraints
 
-- **Prod-level hackathon demo**: name + mobile + password accounts, real STT/TTS/LLM, real database, containerized.
+- **Prod-level hackathon demo**: name + mobile + password accounts, browser speech, Gemini agent, real database, containerized.
 - **Always shows a front page**, even with zero environment variables.
 - **Database portability**: local PostgreSQL by default, Supabase by changing one env var.
 - **Users**: low-literacy, low-end Android, patchy network, Hindi/Marathi first.
@@ -14,21 +14,20 @@
 
 ```text
  Mobile browser (React PWA)
-   |  voice clip / manual forms / SSE events
+   |  Web Speech API / manual forms / SSE events
    v
  nginx (static PWA + /api reverse proxy)
    v
  FastAPI modular monolith
    |-- routes/     thin HTTP layer, auth + permission checks
    |-- services/   ALL business rules (matching, teams, agreements, ratings)
-   |-- ai/         STT, TTS, agent loop, tool registry
+   |-- ai/         Gemini agent loop, tool registry
    |-- models/     SQLAlchemy
    v
  PostgreSQL (local container | Supabase)
 
  External (all optional at boot):
-   Sarvam Saaras (STT) · Sarvam Bulbul (TTS) · Gemini (LLM)
-   Geocoding provider
+   Gemini (LLM) · Geocoding provider
 ```
 
 **Key principle:** the agent and the REST routes call the *same* service functions. The agent is another client, not a second implementation.
@@ -170,7 +169,7 @@ Because execution is only reachable through the authenticated confirm endpoint, 
 - Authorization in services (`can_view_contacts`, `is_assignment_party`), not in routes or prompts.
 - All state changes written to `audit_log` (actor, action, entity, before/after, timestamp).
 - UUID primary keys to prevent enumeration.
-- Voice audio is not stored by default; transcripts are stored in `conversation_messages`.
+- Voice transcripts are the only voice data stored, in `conversation_messages`; audio is never uploaded to, stored, or processed by the server.
 - Mobile numbers are personal data under India's DPDP Act: collect consent at signup, allow deletion.
 
 ## 12. Graceful degradation
@@ -179,7 +178,7 @@ Because execution is only reachable through the authenticated confirm endpoint, 
 |---|---|
 | All env vars | Landing page loads; `/api/health` lists what is unconfigured; UI shows setup banner |
 | Database | API returns 503 on data routes; health shows `db: down`; frontend shows offline state |
-| Sarvam key | Voice button replaced by "Voice not set up" notice; manual forms work |
+| Browser speech unsupported | Voice button is unavailable; typing and manual forms work |
 | Gemini key | Agent disabled; manual forms work |
 | Geocoding key | Manual area picker |
 
@@ -192,4 +191,4 @@ Because execution is only reachable through the authenticated confirm endpoint, 
 | Realtime | SSE | Simpler than websockets, works through nginx |
 | Distance | Haversine SQL | No extension needed |
 | IDs | UUID | Safe to expose |
-| STT delivery | Push-to-talk clip upload | More reliable than streaming on mobile web |
+| Speech input and output | Browser Web Speech API | Keeps audio processing on the device; no server audio upload |

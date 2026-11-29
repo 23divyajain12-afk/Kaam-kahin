@@ -32,7 +32,7 @@ With no `.env` at all, the landing page still loads. Features that need a missin
 
 ## Stack
 
-React + Vite (PWA) · FastAPI · SQLAlchemy + Alembic · PostgreSQL (local container, swappable to Supabase via `DATABASE_URL`) · Sarvam Saaras (STT) · Sarvam Bulbul (TTS) · Gemini (intent + tool calling) · Docker Compose.
+React + Vite (PWA) · FastAPI · SQLAlchemy + Alembic · PostgreSQL (local container, swappable to Supabase via `DATABASE_URL`) · Web Speech API in the browser · Gemini (intent + tool calling) · Docker Compose.
 
 ## Accounts
 

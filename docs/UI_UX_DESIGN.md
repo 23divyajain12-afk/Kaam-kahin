@@ -105,12 +105,12 @@ A large yellow circle docked at the centre of the bottom bar, the only saturated
 | State | Look | Copy under it |
 |---|---|---|
 | Idle | Haldi disc, ink microphone, slow-breathing ring (4 s, subtle) | बोलिए / बोला / Speak |
-| Listening | Disc grows to 96 px; the ring becomes a **brush-stroke waveform** that paints left to right in neel as the voice level rises | सुन रहा हूँ |
+| Listening | Disc grows to 96 px; the ring becomes a **brush-stroke waveform** as browser recognition receives speech; interim transcript appears live | सुन रहा हूँ |
 | Thinking | Stroke settles into a flat line, three dots | समझ रहा हूँ |
 | Speaking | Disc turns neel, white sound arcs | (reply text shown above) |
-| Unavailable | Disc grey, hatch pattern, no pulse | आवाज़ अभी चालू नहीं |
+| Unavailable | Disc grey, hatch pattern, no pulse when browser speech is unsupported or microphone permission is denied | आवाज़ अभी चालू नहीं |
 
-Behaviour: **press and hold to talk, release to send**, with a tap-to-toggle alternative for users who find holding hard. Haptic tick on start and end. A cancel zone appears when the finger slides up. Every spoken reply is also written on screen.
+Behaviour: use browser `SpeechRecognition` with `hi-IN`, `mr-IN`, or `en-IN`; show the interim transcript live and send the final recognized text to `/api/agent/message`. Support **press and hold to talk, release to send**, with a tap-to-toggle alternative. Haptic tick on start and end. A cancel zone appears when the finger slides up. Browser `speechSynthesis` speaks replies when available; every reply is also written on screen. No audio is uploaded to the server.
 
 The waveform is the one orchestrated moment on first load: on the landing screen the stroke paints itself once across the screen behind the headline, then rests. It never repeats.
 
@@ -343,7 +343,7 @@ The assignment detail shows "Paid" for a payer's claim and "Received" for its pa
 
 | Component | Notes |
 |---|---|
-| `BolButton` | Five states from §4; exposes `onTranscript` |
+| `BolButton` | Five states from §4; detects browser speech support and exposes `onTranscript` |
 | `Parchi` | Props: parties, amount, basis, confirmations, status |
 | `Row` | Ruled list row, single line title + single line meta + right-aligned value |
 | `Sheet` | Bottom sheet, focus trapped, drag to dismiss, `Esc` closes |
@@ -363,7 +363,7 @@ frontend/src/
   app/            routes, layout, providers
   features/       auth, jobs, teams, assignments, agreements, ratings, voice
   components/     BolButton, Parchi, Row, Sheet, ConfirmCard, StatusStrip …
-  lib/            api.ts, sse.ts, i18n.ts, health.ts, recorder.ts
+  lib/            api.ts, sse.ts, i18n.ts, health.ts, speech.ts
   styles/         tokens.css, base.css
   locales/        hi.json, mr.json, en.json
   public/         manifest.webmanifest, sw.js, icons
@@ -399,9 +399,9 @@ Principles: plain verbs, sentence case, active voice, one job per sentence. The 
 | Change | बदलें | बदला | Change |
 | Success toast | पक्का हो गया | पक्के झाले | Confirmed |
 | Waiting on other party | सुनील के पक्का करने का इंतज़ार | सुनीलच्या पक्के करण्याची प्रतीक्षा | Waiting for Sunil to confirm |
-| Mic denied | माइक की अनुमति नहीं मिली। फ़ोन की सेटिंग में माइक चालू करें, या टाइप करें। | मायक्रोफोनची परवानगी मिळाली नाही. फोनच्या सेटिंगमध्ये मायक्रोफोन सुरू करा, किंवा टाइप करा. | Microphone is blocked. Turn it on in phone settings, or type instead. |
+| Mic denied | माइक की अनुमति नहीं मिली। फ़ोन की सेटिंग में माइक चालू करें; अगर ब्राउज़र आवाज़ नहीं पहचानता, तो टाइप करें। | मायक्रोफोनची परवानगी मिळाली नाही. फोनच्या सेटिंगमध्ये मायक्रोफोन सुरू करा; ब्राउझर आवाज ओळखत नसेल, तर टाइप करा. | Microphone access was denied. Turn it on in phone settings; if this browser does not support speech, type instead. |
 | Location denied | जगह नहीं मिली। अपना इलाका बोलकर या चुनकर बताइए। | जागा मिळाली नाही. तुमचा परिसर बोलून किंवा निवडून सांगा. | Location is off. Say or pick your area. |
-| Voice not set up | आवाज़ अभी चालू नहीं है। आप टाइप करके काम कर सकते हैं। | आवाज सध्या सुरू नाही. तुम्ही टाइप करून काम करू शकता. | Voice is not set up yet. You can still type. |
+| Voice not set up | इस ब्राउज़र में आवाज़ की सुविधा नहीं है। आप टाइप करके काम कर सकते हैं। | या ब्राउझरमध्ये आवाजाची सुविधा नाही. तुम्ही टाइप करून काम करू शकता. | Voice is not supported in this browser. You can still type. |
 | Offline | इंटरनेट नहीं है। जुड़ते ही आगे बढ़ेंगे। | इंटरनेट नाही. जोडताच पुढे जाऊ. | No internet. We'll continue when you're back online. |
 
 Have native Hindi and Marathi speakers review all strings before the demo. Regional phrasing for money and time matters more than literal translation.
@@ -416,7 +416,7 @@ Empty states: "अभी कोई काम पास में नहीं �
 - Visible focus ring: 3 px `--neel` offset 2 px, on every interactive element.
 - Never rely on colour alone: confirmed = tick + word; error = icon + sentence.
 - All icons paired with text. Icon-only controls get `aria-label`.
-- Every audio reply has the same text on screen.
+- Every spoken reply has the same text on screen.
 - Full manual path for every voice action.
 - `prefers-reduced-motion`, `prefers-color-scheme`, and text-scaling to 200% supported.
 - Initial JS under 150 KB gzip; route-level code splitting; fonts subset; images avoided (pictograms are inline SVG).
@@ -431,4 +431,4 @@ Empty states: "अभी कोई काम पास में नहीं �
 
 - A "Demo" switch (visible only when `SEED_DEMO_DATA=true`) that signs in as a seeded worker or employer with one tap, no typing, so the story can be shown even if SMS is delayed. Real OTP remains the default path.
 - Pre-seeded Hinjewadi jobs so the first screen is never empty.
-- Voice fallback: if STT fails twice, the sheet offers typing instead of looping.
+- Voice fallback: if browser speech recognition fails twice or is unsupported, the sheet offers typing instead of looping.

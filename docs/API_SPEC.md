@@ -27,8 +27,6 @@ Base URL: `/api`. JSON in, JSON out. Interactive docs at `/docs` (FastAPI OpenAP
   "status": "degraded",
   "services": {
     "database": "ok",
-    "stt": "not_configured",
-    "tts": "not_configured",
     "llm": "not_configured",
     "geocoding": "not_configured"
   }
@@ -49,7 +47,7 @@ The frontend reads this once on load and shows setup notices only for the missin
 | `/auth/logout` | POST | | Revokes refresh token |
 | `/auth/me` | GET | | Current user and roles |
 
-Validation: mobile must match `^[6-9]\d{9}$` (stored as `+91…`); password at least 6 characters and not equal to the mobile number. Passwords are never returned, logged or accepted through `/voice/process` or `/agent/message`.
+Validation: mobile must match `^[6-9]\d{9}$` (stored as `+91…`); password at least 6 characters and not equal to the mobile number. Passwords are never returned, logged or accepted through `/agent/message`.
 
 ## Profiles
 
@@ -144,24 +142,33 @@ Ratings require a completed assignment. Only the employer and accepted workers m
 | `/notifications/{id}/read` | POST | Mark read |
 | `/events` | GET (SSE) | Stream: `notification`, `assignment_update`, `proposal_update` |
 
-## Voice and agent
+## Agent and translation
 
 | Endpoint | Method | Purpose |
 |---|---|---|
-| `/voice/process` | POST multipart | `audio` (webm/ogg/wav), `conversation_id?`. Returns transcript, agent reply text, reply audio URL, UI actions |
-| `/agent/message` | POST | Text-in equivalent (typed or fallback) |
+| `/agent/message` | POST JSON | Send typed text or a browser-recognized transcript to the agent |
+| `/translate` | POST JSON | Optional job-description translation; Gemini-backed with a small cache |
 | `/actions/{token}` | GET | Fetch pending action readback |
 | `/actions/{token}/confirm` | POST | Execute the pending action |
 | `/actions/{token}/cancel` | POST | Cancel it |
 
-Example `/voice/process` response:
+Speech recognition and speech synthesis run in the browser. No audio is uploaded to or processed by the backend. Gemini handles Hindi, Marathi and English directly; there is no separate translation service. `/translate` is optional and intended for job descriptions.
+
+Example `POST /api/agent/message` request:
 
 ```json
 {
   "conversation_id": "…",
-  "transcript": "हमारी बात हो गई है, आठ सौ रुपये रोज़",
+  "message": "हमारी बात हो गई है, आठ सौ रुपये रोज़"
+}
+```
+
+Example response:
+
+```json
+{
+  "conversation_id": "…",
   "reply_text": "₹800 प्रति दिन, प्रति कामगार। क्या मैं यह मालिक को भेज दूँ?",
-  "reply_audio_url": "/api/media/tts/abc123.mp3",
   "pending_action": {
     "token": "…",
     "tool": "submit_price_proposal",
@@ -170,6 +177,16 @@ Example `/voice/process` response:
   },
   "ui": { "navigate": "/assignments/…/agreement" }
 }
+```
+
+Example `POST /api/translate` request and response:
+
+```json
+{ "text": "काम का विवरण", "target_language": "mr" }
+```
+
+```json
+{ "translated_text": "कामाचे वर्णन", "target_language": "mr" }
 ```
 
 ## Permission matrix (enforced in services)
