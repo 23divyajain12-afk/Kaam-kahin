@@ -108,7 +108,7 @@ export default function VoiceAgentSheet({ open, onClose }) {
   const startRecognition = useCallback(() => {
     if (!voiceReady || busy || pendingAction || recognitionRef.current) return;
     if (!SpeechRecognition) {
-      setError(t('voiceNotSetUp', lang));
+      setError(t('voiceBrowserUnsupported', lang));
       setStatus('unavailable');
       return;
     }
@@ -327,9 +327,10 @@ export default function VoiceAgentSheet({ open, onClose }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('voiceAgentTitle', lang)}>
       {unavailable && (
-        <p className="mb-4 rounded-xl p-3" style={{ background: 'var(--rekha)' }} role="status">
-          {t('voiceNotSetUp', lang)}
-        </p>
+        <div className="mb-4 rounded-xl p-3" style={{ background: 'var(--rekha)' }} role="status">
+          {!SpeechRecognition && <p>{t('voiceBrowserUnsupported', lang)}</p>}
+          {!llmReady && <p>{t('voiceAgentNotConfigured', lang)}</p>}
+        </div>
       )}
 
       <div className="voice-agent-transcript" aria-live="polite">

@@ -9,7 +9,11 @@ export default function BottomNav({ role = 'worker', lang = 'hi', active }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [agentOpen, setAgentOpen] = React.useState(false);
-  const [voiceAvailable, setVoiceAvailable] = React.useState(false);
+  const [health, setHealth] = React.useState(null);
+  const SpeechRecognition = getSpeechRecognitionConstructor();
+  const voiceAvailable = Boolean(SpeechRecognition) && health?.services?.llm === 'ok';
+  const browserSpeechUnsupported = health !== null && !SpeechRecognition;
+  const agentNotConfigured = health !== null && health.services?.llm !== 'ok';
   const workLabel = role === 'employer' ? t('employerWork', lang) : t('findWork', lang);
   const workPath = role === 'employer' ? '/employer/home' : '/worker/home';
   const activeTab = active || (
@@ -23,11 +27,7 @@ export default function BottomNav({ role = 'worker', lang = 'hi', active }) {
   React.useEffect(() => {
     let active = true;
     fetchHealth().then((health) => {
-      if (active) {
-        setVoiceAvailable(
-          Boolean(getSpeechRecognitionConstructor()) && health.services?.llm === 'ok',
-        );
-      }
+      if (active) setHealth(health);
     });
     return () => {
       active = false;
@@ -56,7 +56,13 @@ export default function BottomNav({ role = 'worker', lang = 'hi', active }) {
             aria-label={t('speak', lang)}
             aria-expanded={agentOpen}
             disabled={!voiceAvailable}
-            title={voiceAvailable ? t('speak', lang) : t('voiceNotSetUp', lang)}
+            title={
+              voiceAvailable
+                ? t('speak', lang)
+                : !SpeechRecognition
+                  ? t('voiceBrowserUnsupported', lang)
+                  : t('voiceAgentNotConfigured', lang)
+            }
           >
             🎤
           </button>
@@ -66,14 +72,15 @@ export default function BottomNav({ role = 'worker', lang = 'hi', active }) {
           <strong className="block">{t('myProfile', lang)}</strong>
         </button>
       </nav>
-      {!voiceAvailable && (
-        <p
+      {health !== null && (browserSpeechUnsupported || agentNotConfigured) && (
+        <div
           className="fixed bottom-20 left-1/2 z-40 w-full max-w-[440px] -translate-x-1/2 px-3 py-2 text-center text-xs"
           style={{ background: 'var(--kagaz)', color: 'var(--dhuan)' }}
           role="status"
         >
-          {t('voiceNotSetUp', lang)}
-        </p>
+          {browserSpeechUnsupported && <p>{t('voiceBrowserUnsupported', lang)}</p>}
+          {agentNotConfigured && <p>{t('voiceAgentNotConfigured', lang)}</p>}
+        </div>
       )}
       <VoiceAgentSheet open={agentOpen} onClose={() => setAgentOpen(false)} />
     </>

@@ -8,6 +8,8 @@
   "login": "Log in",
   "logout": "Log out",
   "voiceNotSetUp": "Browser speech is unavailable or the agent is not configured. You can still type and use manual forms.",
+  "voiceBrowserUnsupported": "Speech recognition is not supported in this browser.",
+  "voiceAgentNotConfigured": "The voice agent is not configured. You can still type and use manual forms.",
   "finishProfileTitle": "Finish your profile",
   "finishWorkerProfile": "Add your work location and at least one skill to see nearby jobs.",
   "finishEmployerProfile": "Add your work location before posting a job.",
