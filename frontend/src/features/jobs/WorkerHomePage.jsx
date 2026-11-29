@@ -4,6 +4,7 @@ import { useAuth } from '../../app/AuthContext';
 import { apiFetch } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import BottomNav from '../../components/BottomNav';
+import JobDescription from '../../components/JobDescription';
 import TopBar from '../../components/TopBar';
 
 export default function WorkerHomePage() {
@@ -95,6 +96,7 @@ export default function WorkerHomePage() {
                 <div>
                   <strong>{job.title || job.skill_name_hi || job.skill_name_en}</strong>
                   <div>{job.area} · {job.work_date}</div>
+                  <JobDescription description={job.description} lang={lang} />
                   {job.offered_wage != null && <div>₹{job.offered_wage} / {job.wage_type}</div>}
                 </div>
                 {appliedIds.has(job.id) ? (

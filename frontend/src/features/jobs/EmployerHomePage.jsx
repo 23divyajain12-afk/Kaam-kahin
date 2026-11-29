@@ -4,6 +4,7 @@ import { useAuth } from '../../app/AuthContext';
 import { apiFetch } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import BottomNav from '../../components/BottomNav';
+import JobDescription from '../../components/JobDescription';
 import TopBar from '../../components/TopBar';
 
 export default function EmployerHomePage() {
@@ -101,6 +102,7 @@ export default function EmployerHomePage() {
           <article key={job.id} className="border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
             <strong>{job.title || job.skill_name_en}</strong>
             <div>{job.area} · {job.work_date}</div>
+            <JobDescription description={job.description} lang={lang} />
             <div>{(applications[job.id] || []).length} {t('applicants', lang)}</div>
             <div className="mt-3">
               <strong>{t('rankedIndividuals', lang)}</strong>

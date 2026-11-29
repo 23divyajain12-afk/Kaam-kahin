@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getSpeechRecognitionConstructor } from '../lib/browserSpeech';
 
 /**
  * Quiet one-line notice for unconfigured services.
@@ -7,7 +8,8 @@ import React, { useState } from 'react';
 export default function ServiceNotice({ health, lang }) {
   const [expanded, setExpanded] = useState(false);
 
-  if (!health || health.status === 'ok') return null;
+  const speechUnsupported = !getSpeechRecognitionConstructor();
+  if (!health || (health.status === 'ok' && !speechUnsupported)) return null;
 
   const unconfigured = health.services
     ? Object.entries(health.services).filter(([, v]) => v === 'not_configured')
@@ -23,17 +25,17 @@ export default function ServiceNotice({ health, lang }) {
 
   const labels = {
     hi: {
-      voiceNotSetUp: 'आवाज़ अभी सेट नहीं है।',
+      voiceNotSetUp: 'इस ब्राउज़र में बोलकर उपयोग उपलब्ध नहीं है। आप टाइप कर सकते हैं।',
       serverStarting: 'सर्वर शुरू हो रहा है…',
       degraded: 'कुछ सेवाएँ सेट नहीं हैं।',
     },
     mr: {
-      voiceNotSetUp: 'आवाज सध्या सुरू नाही.',
+      voiceNotSetUp: 'या ब्राउझरमध्ये बोलून वापरता येत नाही. तुम्ही टाइप करू शकता.',
       serverStarting: 'सर्व्हर सुरू होत आहे…',
       degraded: 'काही सेवा सेट नाहीत.',
     },
     en: {
-      voiceNotSetUp: 'Voice is not set up yet.',
+      voiceNotSetUp: 'Browser speech is unavailable here. You can still type.',
       serverStarting: 'Server is starting…',
       degraded: 'Some services are not configured.',
     },
@@ -44,17 +46,16 @@ export default function ServiceNotice({ health, lang }) {
   if (health.status === 'unreachable') {
     message = l.serverStarting;
   } else if (
-    unconfigured.length > 0 &&
-    unconfigured.every(([k]) => k === 'stt' || k === 'tts')
+    (speechUnsupported || health.services?.llm !== 'ok') &&
+    unconfigured.every(([key]) => key === 'llm') &&
+    hasErrors.length === 0
   ) {
     message = l.voiceNotSetUp;
   }
 
   const serviceNameMap = {
     database: 'Database',
-    stt: 'Voice (STT)',
-    tts: 'Voice (TTS)',
-    llm: 'AI Agent (LLM)',
+    llm: 'AI Agent (Gemini)',
     geocoding: 'Geocoding',
   };
 

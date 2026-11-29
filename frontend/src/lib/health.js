@@ -12,8 +12,6 @@ export async function fetchHealth() {
       status: 'unreachable',
       services: {
         database: 'unknown',
-        stt: 'unknown',
-        tts: 'unknown',
         llm: 'unknown',
         geocoding: 'unknown',
       },
