@@ -24,11 +24,23 @@ export default function MyWorkPage() {
         {error && <p role="alert" style={{ color: 'var(--laal)' }}>{error}</p>}
         {applications.length === 0 && <p>{t('noJobs', lang)}</p>}
         {applications.map((item) => (
-          <Link to={`/assignments/${item.id}`} key={item.id} className="block border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
-            <strong>{item.job_title || `${t('assignment', lang)} · ${item.id.slice(0, 8)}`}</strong>
-            <div>{item.job_area}</div>
-            <div>{t('status', lang)}: {item.status}</div>
-          </Link>
+          <article key={item.id} className="border-b py-4" style={{ borderColor: 'var(--rekha)' }}>
+            <Link to={`/assignments/${item.id}`} className="block">
+              <strong>{item.job_title || `${t('assignment', lang)} · ${item.id.slice(0, 8)}`}</strong>
+              <div>{item.job_area}</div>
+              <div>{t('status', lang)}: {item.status}</div>
+            </Link>
+            {item.status === 'completed' && (
+              user?.is_employer
+                ? item.members.some((member) => member.accepted_at && !(item.my_rating_reviewee_ids || []).includes(member.worker_id))
+                : item.members.some((member) => member.worker_id === user?.id && member.accepted_at)
+                  && !(item.my_rating_reviewee_ids || []).includes(item.employer_id)
+            ) && (
+              <Link to={`/assignments/${item.id}`} className="inline-flex mt-3 h-12 items-center rounded-xl px-4 font-bold" style={{ background: 'var(--neel)', color: 'white' }}>
+                {t('rateNow', lang)}
+              </Link>
+            )}
+          </article>
         ))}
       </div>
       <BottomNav role={user?.is_employer ? 'employer' : 'worker'} lang={lang} active="work" />

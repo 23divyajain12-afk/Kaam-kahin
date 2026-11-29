@@ -5,6 +5,7 @@ import { apiFetch } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import TopBar from '../../components/TopBar';
 import Toast from '../../components/Toast';
+import ProfileRatings from '../../components/ProfileRatings';
 
 export default function WorkerProfilePage() {
   const { user, setUser, lang, logout } = useAuth();
@@ -80,6 +81,7 @@ export default function WorkerProfilePage() {
           <h2 className="font-bold text-2xl" style={{ color: 'var(--syahi)' }}>{user?.full_name}</h2>
           <p className="text-base" style={{ color: 'var(--dhuan)' }}>{user?.mobile}</p>
         </div>
+        {user?.id && <ProfileRatings userId={user.id} role="worker" lang={lang} />}
 
         {/* Navigation rows */}
         <div className="divide-y rounded-[14px] border" style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)' }}>
