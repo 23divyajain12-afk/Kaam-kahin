@@ -5,6 +5,8 @@ import { apiFetch, ApiError } from '../../lib/api';
 import { t } from '../../lib/i18n';
 import BottomNav from '../../components/BottomNav';
 import Parchi from '../../components/Parchi';
+import PaymentSection from '../../components/PaymentSection';
+import RatingFlow from '../../components/RatingFlow';
 import TopBar from '../../components/TopBar';
 
 const STEPS = [
@@ -29,6 +31,7 @@ export default function AssignmentDetailPage() {
   const [paymentBasis, setPaymentBasis] = useState('');
   const [unitLabel, setUnitLabel] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [ratingTarget, setRatingTarget] = useState(null);
 
   const refresh = useCallback(async () => {
     const [details, agreement] = await Promise.all([
@@ -64,6 +67,17 @@ export default function AssignmentDetailPage() {
       ...assignment.members.map((member) => ({ id: member.worker_id, full_name: member.full_name })),
     ];
   }, [assignment]);
+  const ratedIds = assignment?.my_rating_reviewee_ids || [];
+  const rateableReviewees = assignment?.status !== 'completed'
+    ? []
+    : isEmployer
+      ? assignment.members
+        .filter((member) => member.accepted_at && !ratedIds.includes(member.worker_id))
+        .map((member) => ({ id: member.worker_id, full_name: member.full_name }))
+      : currentMember?.accepted_at && !ratedIds.includes(assignment.employer_id)
+        ? [{ id: assignment.employer_id, full_name: assignment.employer_name }]
+        : [];
+  const isTeamLeader = assignment?.team_leader_id === user?.id;
   const currentStep = assignment?.status === 'agreement_confirmed'
     ? 3
     : Math.max(0, STEPS.findIndex(([status]) => status === assignment?.status));
@@ -138,6 +152,17 @@ export default function AssignmentDetailPage() {
           ))}
         </div>
         <p className="font-bold mb-5">{t(STEPS[currentStep][1], lang)}</p>
+
+        {isEmployer && assignment.status === 'assigned' && (
+          <button type="button" onClick={() => respond('start')} className="mb-5 h-14 w-full rounded-xl font-bold" style={{ background: 'var(--neel)', color: 'white' }}>
+            {t('startWork', lang)}
+          </button>
+        )}
+        {(isEmployer || isTeamLeader) && assignment.status === 'in_progress' && (
+          <button type="button" onClick={() => respond('complete')} className="mb-5 h-14 w-full rounded-xl font-bold" style={{ background: 'var(--hara)', color: 'white' }}>
+            {t('markComplete', lang)}
+          </button>
+        )}
 
         {currentMember && !currentMember.accepted_at && assignment.status === 'pending_confirmation' && (
           <section className="p-5 rounded-xl border mb-5" style={{ borderColor: 'var(--rekha)', background: 'var(--kagaz)' }}>
@@ -228,8 +253,36 @@ export default function AssignmentDetailPage() {
             )}
           </section>
         )}
+        {assignment.status === 'completed' && rateableReviewees.length > 0 && (
+          <section className="mt-6 rounded-xl border p-4" style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)' }}>
+            <h2 className="font-bold text-xl mb-3">{t('rateNow', lang)}</h2>
+            <div className="space-y-2">
+              {rateableReviewees.map((reviewee) => (
+                <button key={reviewee.id} type="button" onClick={() => setRatingTarget(reviewee)} className="h-14 w-full rounded-xl font-bold" style={{ background: 'var(--neel)', color: 'white' }}>
+                  {t('rateNow', lang)} · {reviewee.full_name}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {['assigned', 'in_progress', 'completed'].includes(assignment.status) && (
+          <PaymentSection assignment={assignment} user={user} lang={lang} />
+        )}
       </div>
       <BottomNav role={user?.is_employer ? 'employer' : 'worker'} lang={lang} active="work" />
+      {ratingTarget && (
+        <RatingFlow
+          assignmentId={assignment.id}
+          reviewee={ratingTarget}
+          reviewerIsEmployer={isEmployer}
+          lang={lang}
+          onCancel={() => setRatingTarget(null)}
+          onComplete={async () => {
+            setRatingTarget(null);
+            await refresh();
+          }}
+        />
+      )}
     </main>
   );
 }

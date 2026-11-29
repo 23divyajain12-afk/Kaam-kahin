@@ -101,8 +101,8 @@ Validation: mobile must match `^[6-9]\d{9}$` (stored as `+91…`); password at l
 | `/assignments/{id}/accept` | POST | Worker accepts selection; consent to share number |
 | `/assignments/{id}/decline` | POST | Worker declines |
 | `/assignments/{id}/contacts` | GET | Numbers, only if permission is active, else `403 CONTACTS_LOCKED` |
-| `/assignments/{id}/start` | POST | Mark in progress |
-| `/assignments/{id}/complete` | POST | Mark completed (employer or leader) |
+| `/assignments/{id}/start` | POST | Employer starts an assigned job; syncs job to `in_progress` |
+| `/assignments/{id}/complete` | POST | Employer or team leader completes an in-progress job; prompts ratings |
 | `/assignments/{id}/cancel` | POST | Cancel with reason |
 
 ## Negotiation and agreements
@@ -122,7 +122,8 @@ Validation: only assignment parties may call; proposal must be `pending`; amount
 |---|---|---|
 | `/assignments/{id}/payments` | GET / POST | List, or payer records "paid" |
 | `/payments/{id}/confirm` | POST | Payee confirms receipt |
-| `/complaints` | POST | Report payment, behaviour, fake review, safety |
+| `/payments/{id}/dispute` | POST | Payer or payee marks a claimed/confirmed payment disputed |
+| `/complaints` | POST | Report payment, behaviour, safety or other issues |
 
 ## Ratings
 
@@ -130,8 +131,10 @@ Validation: only assignment parties may call; proposal must be `pending`; amount
 |---|---|---|
 | `/ratings` | POST | `{assignment_id, reviewee_id, overall, categories, comment}` |
 | `/ratings/{id}` | PATCH | Edit within 24 h |
-| `/users/{id}/ratings` | GET | Published ratings and averages |
+| `/users/{id}/ratings` | GET | Published ratings and averages; use `?role=worker` or `?role=employer` to select a profile when the user has both roles |
 | `/ratings/{id}/report` | POST | Report abusive review |
+
+Ratings require a completed assignment. Only the employer and accepted workers may rate opposite-side parties; workers cannot rate one another. Each reviewer can rate each reviewee once per assignment. Categories are up to three yes/no answers selected from the reviewer-role category set. Published ratings alone contribute to overall and per-category profile averages. A rating report flags it as a fake review until operator moderation via `python -m app.cli moderate-rating <id> publish|remove`.
 
 ## Notifications and realtime
 

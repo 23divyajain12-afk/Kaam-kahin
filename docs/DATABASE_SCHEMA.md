@@ -88,6 +88,7 @@ CREATE TABLE worker_profiles (
                  CHECK (availability_status IN ('available','busy','offline')),
   rating_avg     NUMERIC(3,2) DEFAULT 0,
   rating_count   INT DEFAULT 0,
+  rating_categories JSONB NOT NULL DEFAULT '{}',
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -100,6 +101,7 @@ CREATE TABLE employer_profiles (
   area TEXT, city TEXT, address_text TEXT,
   rating_avg   NUMERIC(3,2) DEFAULT 0,
   rating_count INT DEFAULT 0,
+  rating_categories JSONB NOT NULL DEFAULT '{}',
   created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -324,7 +326,7 @@ CREATE TABLE ratings (
   reviewee_id   UUID NOT NULL REFERENCES users(id),
   reviewer_role TEXT NOT NULL CHECK (reviewer_role IN ('worker','employer')),
   overall       SMALLINT NOT NULL CHECK (overall BETWEEN 1 AND 5),
-  categories    JSONB NOT NULL DEFAULT '{}',   -- {"payment":5,"behaviour":5} or {"quality":5,"punctuality":4}
+  categories    JSONB NOT NULL DEFAULT '{}',   -- Up to three category answers, each true/false
   comment       TEXT,
   status        TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published','flagged','removed')),
   edit_until    TIMESTAMPTZ,                   -- edit window: 24h after submission
@@ -421,5 +423,7 @@ If using the transaction pooler (port 6543), disable prepared statements (`DB_PG
 - Skill edits never touch `job_applications.skill_id` or existing assignments.
 - One pending proposal per assignment (partial unique index).
 - One rating per reviewer per assignment.
+- Profile aggregates include published ratings only; `rating_categories` stores per-category yes ratios.
+- Flagged and removed ratings are excluded from profile aggregates.
 - One application per worker per job.
 - Proposals are append-only: the service layer never updates `amount`, `wage_type` or `payment_basis`.
