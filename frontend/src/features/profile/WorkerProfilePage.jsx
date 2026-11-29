@@ -6,12 +6,14 @@ import { t } from '../../lib/i18n';
 import TopBar from '../../components/TopBar';
 import Toast from '../../components/Toast';
 import ProfileRatings from '../../components/ProfileRatings';
+import { isWorkerProfileComplete } from '../../app/profileCompletion';
 
 export default function WorkerProfilePage() {
   const { user, setUser, lang, logout } = useAuth();
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
+  const profileIncomplete = profile && !isWorkerProfileComplete(profile);
   const [exp, setExp] = useState('0');
   const [wage, setWage] = useState('');
   const [maxDist, setMaxDist] = useState('10');
@@ -65,7 +67,7 @@ export default function WorkerProfilePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-mukta pb-10" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
+    <div className="min-h-screen flex flex-col font-mukta pb-24" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
       <TopBar
         title={t('myProfile', lang)}
         backTo={false}
@@ -77,6 +79,16 @@ export default function WorkerProfilePage() {
       />
 
       <div className="p-5 space-y-6">
+        {profileIncomplete && (
+          <section className="rounded-xl border p-4" style={{ background: 'var(--kagaz)', borderColor: 'var(--haldi)' }} role="status">
+            <h2 className="font-bold text-lg">{t('finishProfileTitle', lang)}</h2>
+            <p>{t('finishWorkerProfile', lang)}</p>
+            <div className="mt-2 flex gap-4">
+              <Link to="/location?role=worker" className="underline">{t('locationTitle', lang)}</Link>
+              <Link to="/worker/skills" className="underline">{t('mySkills', lang)}</Link>
+            </div>
+          </section>
+        )}
         <div>
           <h2 className="font-bold text-2xl" style={{ color: 'var(--syahi)' }}>{user?.full_name}</h2>
           <p className="text-base" style={{ color: 'var(--dhuan)' }}>{user?.mobile}</p>

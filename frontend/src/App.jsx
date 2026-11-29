@@ -1,6 +1,10 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './app/AuthContext';
+import { isEmployerProfileComplete, isWorkerProfileComplete } from './app/profileCompletion';
+import { apiFetch } from './lib/api';
+import { t } from './lib/i18n';
+import BottomNav from './components/BottomNav';
 import LandingPage from './features/auth/LandingPage';
 import SignupPage from './features/auth/SignupPage';
 import LoginPage from './features/auth/LoginPage';
@@ -18,14 +22,86 @@ import AssignmentDetailPage from './features/jobs/AssignmentDetailPage';
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center font-mukta text-xl" style={{ background: 'var(--chuna)', color: 'var(--dhuan)' }}>
-        …
-      </div>
-    );
+    return <LoadingPage />;
   }
   if (!user) return <Navigate to="/login" replace />;
   return children;
+}
+
+function LoadingPage() {
+  return (
+    <div className="min-h-screen flex items-center justify-center font-mukta text-xl" style={{ background: 'var(--chuna)', color: 'var(--dhuan)' }}>
+      …
+    </div>
+  );
+}
+
+function HomeRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingPage />;
+  if (!user) return <LandingPage />;
+  if (user.is_employer) return <Navigate to="/employer/home" replace />;
+  if (user.is_worker) return <Navigate to="/worker/home" replace />;
+  return <Navigate to="/choose-role" replace />;
+}
+
+function RoleHomeRoute({ role }) {
+  const { user, lang } = useAuth();
+  const [result, setResult] = React.useState({ role: null, status: 'loading', error: '' });
+  const roleEnabled = role === 'worker' ? user?.is_worker : user?.is_employer;
+
+  React.useEffect(() => {
+    if (!roleEnabled) return undefined;
+    let active = true;
+    setResult({ role, status: 'loading', error: '' });
+    const endpoint = role === 'worker' ? '/api/workers/profile' : '/api/employers/profile';
+    apiFetch(endpoint)
+      .then((profile) => {
+        if (!active) return;
+        const complete = role === 'worker'
+          ? isWorkerProfileComplete(profile)
+          : isEmployerProfileComplete(profile);
+        setResult({ role, status: complete ? 'ready' : 'incomplete', error: '' });
+      })
+      .catch((error) => {
+        if (active) setResult({ role, status: 'error', error: error.message });
+      });
+    return () => {
+      active = false;
+    };
+  }, [role, roleEnabled]);
+
+  if (!roleEnabled) {
+    const home = user?.is_employer
+      ? '/employer/home'
+      : user?.is_worker
+        ? '/worker/home'
+        : '/choose-role';
+    return <Navigate to={home} replace />;
+  }
+  if (result.role !== role || result.status === 'loading') return <LoadingPage />;
+  if (result.status === 'incomplete') {
+    return <Navigate to={role === 'worker' ? '/worker/profile' : '/employer/profile'} replace />;
+  }
+  if (result.status === 'error') {
+    return (
+      <main className="min-h-screen p-5 font-mukta" style={{ background: 'var(--chuna)' }}>
+        <p role="alert" style={{ color: 'var(--laal)' }}>{result.error}</p>
+        <p>{t('profileCheckFailed', lang)}</p>
+      </main>
+    );
+  }
+  return role === 'worker' ? <WorkerHomePage /> : <EmployerHomePage />;
+}
+
+function AuthenticatedLayout() {
+  const { user, lang } = useAuth();
+  return (
+    <>
+      <Outlet />
+      {user && <BottomNav role={user.is_employer ? 'employer' : 'worker'} lang={lang} />}
+    </>
+  );
 }
 
 export default function App() {
@@ -33,62 +109,21 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<HomeRoute />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/choose-role" element={<ChooseRolePage />} />
-          <Route
-            path="/worker/profile"
-            element={
-              <ProtectedRoute>
-                <WorkerProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/worker/skills"
-            element={
-              <ProtectedRoute>
-                <MySkillsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/employer/profile"
-            element={
-              <ProtectedRoute>
-                <EmployerProfilePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/location"
-            element={
-              <ProtectedRoute>
-                <LocationPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/worker/home"
-            element={<ProtectedRoute><WorkerHomePage /></ProtectedRoute>}
-          />
-          <Route
-            path="/employer/home"
-            element={<ProtectedRoute><EmployerHomePage /></ProtectedRoute>}
-          />
-          <Route
-            path="/notifications"
-            element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>}
-          />
-          <Route
-            path="/my-work"
-            element={<ProtectedRoute><MyWorkPage /></ProtectedRoute>}
-          />
-          <Route
-            path="/assignments/:assignmentId"
-            element={<ProtectedRoute><AssignmentDetailPage /></ProtectedRoute>}
-          />
+          <Route element={<AuthenticatedLayout />}>
+            <Route path="/choose-role" element={<ChooseRolePage />} />
+            <Route path="/worker/profile" element={<ProtectedRoute><WorkerProfilePage /></ProtectedRoute>} />
+            <Route path="/worker/skills" element={<ProtectedRoute><MySkillsPage /></ProtectedRoute>} />
+            <Route path="/employer/profile" element={<ProtectedRoute><EmployerProfilePage /></ProtectedRoute>} />
+            <Route path="/location" element={<ProtectedRoute><LocationPage /></ProtectedRoute>} />
+            <Route path="/worker/home" element={<ProtectedRoute><RoleHomeRoute role="worker" /></ProtectedRoute>} />
+            <Route path="/employer/home" element={<ProtectedRoute><RoleHomeRoute role="employer" /></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+            <Route path="/my-work" element={<ProtectedRoute><MyWorkPage /></ProtectedRoute>} />
+            <Route path="/assignments/:assignmentId" element={<ProtectedRoute><AssignmentDetailPage /></ProtectedRoute>} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

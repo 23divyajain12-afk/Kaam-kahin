@@ -3,7 +3,6 @@ import { useParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext';
 import { apiFetch, ApiError } from '../../lib/api';
 import { t } from '../../lib/i18n';
-import BottomNav from '../../components/BottomNav';
 import Parchi from '../../components/Parchi';
 import PaymentSection from '../../components/PaymentSection';
 import RatingFlow from '../../components/RatingFlow';
@@ -269,7 +268,6 @@ export default function AssignmentDetailPage() {
           <PaymentSection assignment={assignment} user={user} lang={lang} />
         )}
       </div>
-      <BottomNav role={user?.is_employer ? 'employer' : 'worker'} lang={lang} active="work" />
       {ratingTarget && (
         <RatingFlow
           assignmentId={assignment.id}

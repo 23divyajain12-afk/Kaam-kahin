@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext';
 import { apiFetch } from '../../lib/api';
 import { t } from '../../lib/i18n';
-import BottomNav from '../../components/BottomNav';
 import TopBar from '../../components/TopBar';
 
 export default function MyWorkPage() {
@@ -43,7 +42,6 @@ export default function MyWorkPage() {
           </article>
         ))}
       </div>
-      <BottomNav role={user?.is_employer ? 'employer' : 'worker'} lang={lang} active="work" />
     </main>
   );
 }

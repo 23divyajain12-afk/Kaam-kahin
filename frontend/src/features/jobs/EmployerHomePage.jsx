@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthContext';
 import { apiFetch } from '../../lib/api';
 import { t } from '../../lib/i18n';
-import BottomNav from '../../components/BottomNav';
 import JobDescription from '../../components/JobDescription';
 import TopBar from '../../components/TopBar';
 
@@ -137,7 +136,6 @@ export default function EmployerHomePage() {
           {t('postWork', lang)}
         </button>
       </div>
-      <BottomNav role="employer" lang={lang} active="work" />
     </main>
   );
 }

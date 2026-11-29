@@ -27,7 +27,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <main className="min-h-screen" style={{ background: 'var(--chuna)' }}>
+    <main className="min-h-screen pb-24" style={{ background: 'var(--chuna)' }}>
       <TopBar title={t('notifications', lang)} />
       <div className="p-5">
         {invitations.map((invite) => (

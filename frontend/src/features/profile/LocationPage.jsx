@@ -81,7 +81,7 @@ export default function LocationPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-mukta pb-10" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
+    <div className="min-h-screen flex flex-col font-mukta pb-24" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
       <TopBar title={t('locationTitle', lang)} />
 
       <div className="p-5 space-y-5">
