@@ -38,21 +38,24 @@ export default function JobDescription({ description, lang }) {
   }
 
   return (
-    <div className="mt-2">
-      <p aria-live="polite">{showTranslation ? translatedText : description}</p>
+    <div className="mt-2.5 rounded-xl p-3 border" style={{ background: 'var(--chuna)', borderColor: 'var(--rekha)' }}>
+      <p aria-live="polite" className="text-sm leading-relaxed" style={{ color: 'var(--syahi)' }}>
+        {showTranslation ? translatedText : description}
+      </p>
       <button
         type="button"
-        className="text-sm underline mt-1"
+        className="text-xs font-bold underline mt-1.5 inline-flex items-center gap-1"
+        style={{ color: 'var(--purple)' }}
         disabled={busy}
         onClick={toggleTranslation}
       >
-        {busy
+        🌐 {busy
           ? t('translationLoading', lang)
           : translatedText
             ? t(showTranslation ? 'showOriginalDescription' : 'showTranslation', lang)
             : t('translateDescription', lang)}
       </button>
-      {error && <p role="alert" className="text-sm mt-1" style={{ color: 'var(--laal)' }}>{error}</p>}
+      {error && <p role="alert" className="text-xs mt-1 font-medium" style={{ color: 'var(--laal)' }}>{error}</p>}
     </div>
   );
 }

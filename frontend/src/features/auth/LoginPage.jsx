@@ -7,6 +7,12 @@ import TopBar from '../../components/TopBar';
 import Sheet from '../../components/Sheet';
 import Toast from '../../components/Toast';
 
+const WELCOME_BACK = {
+  hi: 'वापसी पर स्वागत है! अपने मोबाइल नंबर से लॉग इन करें।',
+  mr: 'पुन्हा स्वागत आहे! तुमच्या मोबाईल नंबरने लॉग इन करा.',
+  en: 'Welcome back! Log in with your mobile number.',
+};
+
 export default function LoginPage() {
   const { lang, setUser } = useAuth();
   const navigate = useNavigate();
@@ -55,110 +61,158 @@ export default function LoginPage() {
     }
   };
 
+  const micStyle = {
+    width: '46px',
+    height: '46px',
+    minWidth: '46px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '15px',
+    background: 'linear-gradient(135deg, #FFBD50, #FF8B32)',
+    color: '#24163D',
+    fontSize: '21px',
+    boxShadow: '0 4px 12px rgba(255,160,50,0.25)',
+  };
+
   return (
-    <div className="min-h-screen flex flex-col font-mukta" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
-      <TopBar title={t('login', lang)} backTo="/" />
+    <div className="kk-dark-backdrop font-mukta">
+      <div className="kk-auth-shell">
+        <TopBar title={t('login', lang)} backTo="/" />
 
-      <form onSubmit={handleSubmit} className="p-5 space-y-5 flex-1">
-        <div>
-          <label className="block font-bold mb-2 text-lg" style={{ color: 'var(--syahi)' }}>
-            {t('mobileNumber', lang)}
-          </label>
-          <div className="flex items-center rounded-[12px] border-2 px-3 gap-2" style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)' }}>
-            <span className="font-bold text-lg pr-2 border-r" style={{ color: 'var(--dhuan)', borderColor: 'var(--rekha)' }}>
-              +91
-            </span>
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={10}
-              value={mobile}
-              onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
-              placeholder="9876543210"
-              className="w-full py-3 bg-transparent outline-none text-lg font-medium"
-              style={{ color: 'var(--syahi)' }}
-            />
+        <form onSubmit={handleSubmit} className="px-5 py-6 flex-1 flex flex-col justify-center space-y-5">
+          <div className="text-center mb-1">
+            <div className="text-4xl mb-2" aria-hidden="true">👋</div>
+            <p className="text-sm font-medium" style={{ color: '#AEB8FF' }}>
+              {WELCOME_BACK[lang] || WELCOME_BACK.hi}
+            </p>
+          </div>
+
+          <div>
+            <label className="block font-bold mb-2 text-lg" style={{ color: '#FFFFFF' }}>
+              {t('mobileNumber', lang)}
+            </label>
+            <div
+              className="flex items-center gap-2 rounded-2xl px-3 py-1"
+              style={{
+                background: 'var(--kagaz)',
+                border: '2px solid var(--rekha)',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.16)',
+              }}
+            >
+              <span
+                className="font-bold text-lg pr-3 border-r"
+                style={{ color: 'var(--dhuan)', borderColor: 'var(--rekha)' }}
+              >
+                +91
+              </span>
+              <input
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))}
+                placeholder="9876543210"
+                className="w-full py-3 bg-transparent outline-none text-lg font-medium min-w-0"
+                style={{ color: 'var(--syahi)' }}
+              />
+              <button
+                type="button"
+                onClick={handleMicNotice}
+                aria-label={t('speak', lang)}
+                style={micStyle}
+              >
+                🎤
+              </button>
+            </div>
+          </div>
+
+          {/* Password — NO microphone on password field */}
+          <div>
+            <label className="block font-bold mb-2 text-lg" style={{ color: '#FFFFFF' }}>
+              {t('password', lang)}
+            </label>
+            <div
+              className="flex items-center rounded-2xl px-3 py-1"
+              style={{
+                background: 'var(--kagaz)',
+                border: '2px solid var(--rekha)',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.16)',
+              }}
+            >
+              <input
+                type={showPw ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••"
+                className="w-full py-3 bg-transparent outline-none text-lg font-medium min-w-0"
+                style={{ color: 'var(--syahi)' }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw(!showPw)}
+                className="px-3 py-2 font-bold text-sm shrink-0 rounded-xl"
+                style={{ color: 'var(--navy)', background: 'var(--lavender-soft)' }}
+              >
+                {showPw ? t('hide', lang) : t('show', lang)}
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <p
+              role="alert"
+              className="text-sm font-semibold p-3.5 rounded-2xl"
+              style={{
+                color: '#FFD4D4',
+                background: 'rgba(201, 59, 59, 0.25)',
+                border: '1px solid rgba(255, 133, 133, 0.6)',
+              }}
+            >
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full kk-btn-orange text-xl disabled:opacity-60"
+            style={{ minHeight: 62 }}
+          >
+            {submitting ? '…' : `${t('login', lang)} →`}
+          </button>
+
+          <div className="flex flex-col items-center gap-3 pt-2">
             <button
               type="button"
-              onClick={handleMicNotice}
-              aria-label={t('speak', lang)}
-              className="w-11 h-11 flex items-center justify-center rounded-full shrink-0 text-xl"
-              style={{ background: 'var(--haldi)', color: 'var(--syahi)' }}
+              onClick={() => setForgotOpen(true)}
+              className="text-base font-bold underline"
+              style={{ color: '#AEB8FF' }}
             >
-              🎤
+              {t('forgotPassword', lang)}
             </button>
+            <Link to="/signup" className="text-base font-bold underline" style={{ color: '#FFBD50' }}>
+              {t('noAccountYet', lang)}
+            </Link>
           </div>
-        </div>
+        </form>
 
-        {/* Password — NO microphone on password field */}
-        <div>
-          <label className="block font-bold mb-2 text-lg" style={{ color: 'var(--syahi)' }}>
-            {t('password', lang)}
-          </label>
-          <div className="flex items-center rounded-[12px] border-2 px-3" style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)' }}>
-            <input
-              type={showPw ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              className="w-full py-3 bg-transparent outline-none text-lg font-medium"
-              style={{ color: 'var(--syahi)' }}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw(!showPw)}
-              className="px-3 py-2 font-bold text-base shrink-0"
-              style={{ color: 'var(--neel)' }}
-            >
-              {showPw ? t('hide', lang) : t('show', lang)}
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <p className="text-base font-medium p-3 rounded-[12px]" style={{ color: 'var(--laal)', background: 'var(--kagaz)', border: '1px solid var(--laal)' }}>
-            {error}
+        <Sheet open={forgotOpen} onClose={() => setForgotOpen(false)} title={t('forgotPassword', lang)}>
+          <p className="text-lg mb-5" style={{ color: 'var(--syahi)', lineHeight: 1.6 }}>
+            {t('forgotPasswordInfo', lang)}
           </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-[14px] font-bold text-xl"
-          style={{ minHeight: 64, background: 'var(--neel)', color: 'var(--kagaz)', opacity: submitting ? 0.7 : 1 }}
-        >
-          {t('login', lang)}
-        </button>
-
-        <div className="flex flex-col items-center gap-3 pt-2">
           <button
             type="button"
-            onClick={() => setForgotOpen(true)}
-            className="text-base font-bold underline"
-            style={{ color: 'var(--dhuan)' }}
+            onClick={() => setForgotOpen(false)}
+            className="w-full kk-btn-navy text-lg"
+            style={{ minHeight: 56 }}
           >
-            {t('forgotPassword', lang)}
+            {t('close', lang)}
           </button>
-          <Link to="/signup" className="text-base font-bold underline" style={{ color: 'var(--neel)' }}>
-            {t('noAccountYet', lang)}
-          </Link>
-        </div>
-      </form>
+        </Sheet>
 
-      <Sheet open={forgotOpen} onClose={() => setForgotOpen(false)} title={t('forgotPassword', lang)}>
-        <p className="text-lg mb-5" style={{ color: 'var(--syahi)', lineHeight: 1.6 }}>
-          {t('forgotPasswordInfo', lang)}
-        </p>
-        <button
-          onClick={() => setForgotOpen(false)}
-          className="w-full rounded-[14px] font-bold text-lg"
-          style={{ minHeight: 56, background: 'var(--neel)', color: 'var(--kagaz)' }}
-        >
-          {t('close', lang)}
-        </button>
-      </Sheet>
-
-      <Toast message={toast} />
+        <Toast message={toast} />
+      </div>
     </div>
   );
 }

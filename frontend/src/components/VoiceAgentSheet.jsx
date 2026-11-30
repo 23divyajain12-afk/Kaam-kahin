@@ -327,7 +327,11 @@ export default function VoiceAgentSheet({ open, onClose }) {
   return (
     <Sheet open={open} onClose={onClose} title={t('voiceAgentTitle', lang)}>
       {unavailable && (
-        <div className="mb-4 rounded-xl p-3" style={{ background: 'var(--rekha)' }} role="status">
+        <div
+          className="mb-4 rounded-2xl p-3.5 text-sm font-medium border"
+          style={{ background: 'var(--lavender-soft)', borderColor: 'var(--lavender)', color: 'var(--navy)' }}
+          role="status"
+        >
           {!SpeechRecognition && <p>{t('voiceBrowserUnsupported', lang)}</p>}
           {!llmReady && <p>{t('voiceAgentNotConfigured', lang)}</p>}
         </div>
@@ -408,7 +412,15 @@ export default function VoiceAgentSheet({ open, onClose }) {
           {interimTranscript}
         </p>
       )}
-      {error && <p className="my-3" role="alert" style={{ color: 'var(--laal)' }}>{error}</p>}
+      {error && (
+        <p
+          className="my-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold border"
+          role="alert"
+          style={{ color: 'var(--laal)', background: 'var(--laal-soft)', borderColor: 'rgba(201,59,59,0.3)' }}
+        >
+          {error}
+        </p>
+      )}
 
       <ConfirmCard
         action={pendingAction}
@@ -476,16 +488,19 @@ export default function VoiceAgentSheet({ open, onClose }) {
       )}
 
       <form
-        className="mt-5"
+        className="mt-5 pt-4 border-t"
+        style={{ borderColor: 'var(--rekha)' }}
         onSubmit={(event) => {
           event.preventDefault();
           void sendTypedMessage(text);
         }}
       >
-        <label htmlFor="agent-message" className="block font-bold mb-2">{t('typeMessage', lang)}</label>
+        <label htmlFor="agent-message" className="block font-bold mb-2 text-base" style={{ color: 'var(--navy)' }}>
+          {t('typeMessage', lang)}
+        </label>
         <textarea
           id="agent-message"
-          className="w-full min-h-20 rounded-xl border p-3"
+          className="kk-input min-h-20"
           value={text}
           maxLength={5000}
           onChange={(event) => setText(event.target.value)}
@@ -493,8 +508,7 @@ export default function VoiceAgentSheet({ open, onClose }) {
         />
         <button
           type="submit"
-          className="w-full min-h-14 rounded-xl font-bold mt-2"
-          style={{ background: 'var(--neel)', color: 'white' }}
+          className="w-full min-h-14 rounded-2xl font-extrabold mt-3 kk-btn-orange disabled:opacity-50"
           disabled={!llmReady || busy || Boolean(pendingAction) || !text.trim()}
         >
           {t('sendMessage', lang)}

@@ -1,26 +1,29 @@
 :root {
-  --chuna: #F2F5F3;
-  --kagaz: #FFFFFF;
-  --neel: #232F73;
-  --syahi: #151A2E;
-  --dhuan: #5B6478;
-  --rekha: #D8DDE6;
-  --haldi: #F2A900;
-  --hara: #1F7A4D;
-  --laal: #C2332B;
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  color-scheme: light dark;
-}
+  /* Core Kaam Kahin Brand Palette */
+  --navy: #10132D;
+  --navy-deep: #0B0D22;
+  --purple: #191B3D;
+  --purple-mid: #252654;
+  --purple-glow: #29204A;
+  --orange: #FF9F35;
+  --orange-bright: #FFBD50;
+  --orange-deep: #FF8B32;
+  --lavender: #AEB8FF;
+  --lavender-soft: #E8ECFF;
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --chuna: #10142A;
-    --kagaz: #181E3A;
-    --neel: #AEBBFF;
-    --syahi: #EEF1F8;
-    --dhuan: #9AA3BA;
-    --rekha: #2A3158;
-    --hara: #5CCB93;
-    --laal: #FF8A80;
-  }
+  /* Surface & Semantic Tokens (preserved for compatibility) */
+  --chuna: #F5F5FA;
+  --kagaz: #FFFFFF;
+  --neel: #191B3D;
+  --syahi: #10132D;
+  --dhuan: #565E7A;
+  --rekha: #E0E3F0;
+  --haldi: #FF9F35;
+  --hara: #16804D;
+  --hara-soft: #E7F7EE;
+  --laal: #C93B3B;
+  --laal-soft: #FFF0F0;
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  color-scheme: light;
 }

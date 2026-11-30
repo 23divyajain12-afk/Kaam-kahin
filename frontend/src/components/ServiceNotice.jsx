@@ -3,9 +3,9 @@ import { getSpeechRecognitionConstructor } from '../lib/browserSpeech';
 
 /**
  * Quiet one-line notice for unconfigured services.
- * Shows detail on tap, as per UI_UX_DESIGN.md §6.1.
+ * Shows detail on tap.
  */
-export default function ServiceNotice({ health, lang }) {
+export default function ServiceNotice({ health, lang, variant = 'light' }) {
   const [expanded, setExpanded] = useState(false);
 
   const speechUnsupported = !getSpeechRecognitionConstructor();
@@ -59,18 +59,25 @@ export default function ServiceNotice({ health, lang }) {
     geocoding: 'Geocoding',
   };
 
+  const isDark = variant === 'dark';
+
   return (
     <button
+      type="button"
       onClick={() => setExpanded(!expanded)}
-      className="w-full text-left"
-      style={{ color: 'var(--dhuan)' }}
+      className="w-full text-left rounded-2xl px-4 py-3 border transition-colors"
+      style={{
+        background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'var(--kagaz)',
+        borderColor: isDark ? 'rgba(174, 184, 255, 0.22)' : 'var(--rekha)',
+        color: isDark ? '#AEB8FF' : 'var(--dhuan)',
+      }}
     >
-      <div className="flex items-center gap-2 text-base font-mukta font-medium">
-        <span className="text-lg">ⓘ</span>
-        <span>{message}</span>
+      <div className="flex items-center gap-2.5 text-sm font-mukta font-medium">
+        <span className="text-base shrink-0" style={{ color: '#FF9F35' }}>ⓘ</span>
+        <span className="leading-snug">{message}</span>
       </div>
       {expanded && (
-        <ul className="mt-2 ml-7 text-sm space-y-1" style={{ color: 'var(--dhuan)' }}>
+        <ul className="mt-2 ml-6 text-xs space-y-1 opacity-90">
           {unconfigured.map(([k]) => (
             <li key={k}>{serviceNameMap[k] || k}: not configured</li>
           ))}

@@ -18,6 +18,9 @@ export default function LocationPage() {
   const [city, setCity] = useState('Pune');
   const [coords, setCoords] = useState({ lat: null, lng: null });
   const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [detecting, setDetecting] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -28,10 +31,12 @@ export default function LocationPage() {
 
   const handleDetect = () => {
     setNotice('');
+    setError('');
     if (!navigator.geolocation) {
       setNotice(t('locationDenied', lang));
       return;
     }
+    setDetecting(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
@@ -48,9 +53,12 @@ export default function LocationPage() {
           }
         } catch {
           setNotice(t('locationDenied', lang));
+        } finally {
+          setDetecting(false);
         }
       },
       () => {
+        setDetecting(false);
         setNotice(t('locationDenied', lang));
       }
     );
@@ -64,109 +72,148 @@ export default function LocationPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setError('');
     const endpoint = role === 'employer' ? '/api/employers/profile' : '/api/workers/profile';
-    await apiFetch(endpoint, {
-      method: 'PUT',
-      body: JSON.stringify({
-        area: area.trim(),
-        city: city.trim(),
-        lat: coords.lat,
-        lng: coords.lng,
-      }),
-    });
-    setToast(t('saved', lang));
-    setTimeout(() => {
-      navigate(role === 'employer' ? '/employer/profile' : '/worker/profile', { replace: true });
-    }, 600);
+    try {
+      await apiFetch(endpoint, {
+        method: 'PUT',
+        body: JSON.stringify({
+          area: area.trim(),
+          city: city.trim(),
+          lat: coords.lat,
+          lng: coords.lng,
+        }),
+      });
+      setToast(t('saved', lang));
+      setTimeout(() => {
+        navigate(role === 'employer' ? '/employer/profile' : '/worker/profile', { replace: true });
+      }, 600);
+    } catch (err) {
+      setError(err.message);
+      setToast(err.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
-    <div className="min-h-screen flex flex-col font-mukta pb-24" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
-      <TopBar title={t('locationTitle', lang)} />
+    <div className="kk-light-backdrop font-mukta">
+      <div className="kk-shell pb-32">
+        <TopBar title={t('locationTitle', lang)} />
 
-      <div className="p-5 space-y-5">
-        <button
-          type="button"
-          onClick={handleDetect}
-          className="w-full rounded-[14px] font-bold text-lg border-2"
-          style={{ minHeight: 56, background: 'var(--kagaz)', borderColor: 'var(--neel)', color: 'var(--neel)' }}
-        >
-          📍 {t('detectLocation', lang)}
-        </button>
+        <div className="p-5 space-y-5 flex-1">
+          {/* GPS Detect Card */}
+          <div className="kk-hero-card p-5 space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0" style={{ background: 'rgba(174, 184, 255, 0.16)' }}>
+                📍
+              </span>
+              <div>
+                <h2 className="font-extrabold text-xl text-white">{t('locationTitle', lang)}</h2>
+                <p className="text-xs font-medium" style={{ color: '#AEB8FF' }}>
+                  {t('searchArea', lang)}
+                </p>
+              </div>
+            </div>
 
-        {notice && (
-          <p className="text-base font-medium" style={{ color: 'var(--dhuan)' }}>
-            {notice}
-          </p>
-        )}
-
-        <div>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('searchArea', lang)}
-            className="w-full rounded-[12px] border-2 px-3 py-3 text-lg"
-            style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)', color: 'var(--syahi)' }}
-          />
-          <div className="mt-2 flex flex-wrap gap-2">
-            {results.slice(0, 6).map((item) => (
-              <button
-                key={`${item.area}-${item.city}`}
-                type="button"
-                onClick={() => handlePickArea(item)}
-                className="px-3 py-2 rounded-full text-base font-medium border"
-                style={{
-                  background: area === item.area ? 'var(--neel)' : 'var(--kagaz)',
-                  color: area === item.area ? 'var(--kagaz)' : 'var(--syahi)',
-                  borderColor: 'var(--rekha)',
-                }}
-              >
-                {item.area}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={handleDetect}
+              disabled={detecting}
+              className="w-full kk-btn-orange text-lg flex items-center justify-center gap-2 disabled:opacity-60"
+              style={{ minHeight: 56 }}
+            >
+              <span>{detecting ? '⏳' : '🛰️'}</span>
+              <span>{detecting ? '…' : t('detectLocation', lang)}</span>
+            </button>
           </div>
+
+          {notice && (
+            <p className="rounded-2xl p-3.5 text-sm font-semibold border" style={{ background: '#FFF9EE', borderColor: '#FF9F35', color: '#7A4400' }}>
+              {notice}
+            </p>
+          )}
+
+          {error && (
+            <p role="alert" className="worker-error text-sm">
+              {error}
+            </p>
+          )}
+
+          {/* Area Search & Quick Chips */}
+          <div className="kk-card p-4 space-y-3">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('searchArea', lang)}
+              className="kk-input"
+            />
+            {results.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {results.slice(0, 6).map((item) => {
+                  const selected = area === item.area;
+                  return (
+                    <button
+                      key={`${item.area}-${item.city}`}
+                      type="button"
+                      onClick={() => handlePickArea(item)}
+                      className="px-3.5 py-2 rounded-full text-sm font-bold border-2 transition-all"
+                      style={{
+                        background: selected ? 'var(--navy)' : 'var(--chuna)',
+                        color: selected ? '#FFFFFF' : 'var(--navy)',
+                        borderColor: selected ? '#FF9F35' : 'var(--rekha)',
+                      }}
+                    >
+                      {item.area}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Manual Area/City Form */}
+          <form onSubmit={handleSave} className="kk-card p-5 space-y-4">
+            <div>
+              <label className="block font-bold mb-1.5 text-base" style={{ color: 'var(--navy)' }}>
+                {t('areaLabel', lang)}
+              </label>
+              <input
+                type="text"
+                value={area}
+                onChange={(e) => setArea(e.target.value)}
+                required
+                className="kk-input"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold mb-1.5 text-base" style={{ color: 'var(--navy)' }}>
+                {t('cityLabel', lang)}
+              </label>
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="kk-input"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full kk-btn-orange text-xl disabled:opacity-60"
+              style={{ minHeight: 60 }}
+            >
+              {saving ? '…' : t('save', lang)}
+            </button>
+          </form>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
-          <div>
-            <label className="block font-bold mb-1 text-lg" style={{ color: 'var(--syahi)' }}>
-              {t('areaLabel', lang)}
-            </label>
-            <input
-              type="text"
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              required
-              className="w-full rounded-[12px] border-2 px-3 py-3 text-lg"
-              style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)', color: 'var(--syahi)' }}
-            />
-          </div>
-
-          <div>
-            <label className="block font-bold mb-1 text-lg" style={{ color: 'var(--syahi)' }}>
-              {t('cityLabel', lang)}
-            </label>
-            <input
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-[12px] border-2 px-3 py-3 text-lg"
-              style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)', color: 'var(--syahi)' }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="w-full rounded-[14px] font-bold text-xl"
-            style={{ minHeight: 64, background: 'var(--neel)', color: 'var(--kagaz)' }}
-          >
-            {t('save', lang)}
-          </button>
-        </form>
+        <Toast message={toast} />
       </div>
-
-      <Toast message={toast} />
     </div>
   );
 }

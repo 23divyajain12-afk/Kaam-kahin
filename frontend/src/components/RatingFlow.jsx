@@ -60,17 +60,26 @@ export default function RatingFlow({ assignmentId, reviewee, reviewerIsEmployer,
   }
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto p-4" style={{ background: 'rgba(24,30,58,.65)' }}>
-      <section className="mx-auto mt-8 w-full max-w-md rounded-2xl p-5 shadow-xl" style={{ background: 'var(--kagaz)', color: 'var(--syahi)' }}>
+    <div className="fixed inset-0 z-50 overflow-y-auto p-4 backdrop-blur-sm flex items-center justify-center" style={{ background: 'rgba(16, 19, 45, 0.72)' }}>
+      <section className="mx-auto w-full max-w-md rounded-3xl p-6 shadow-2xl border" style={{ background: 'var(--kagaz)', color: 'var(--syahi)', borderColor: 'var(--lavender)' }}>
         <div className="flex items-center justify-between mb-5">
-          <p className="font-bold">{t('rating', lang)}</p>
-          <button type="button" onClick={onCancel} aria-label={t('close', lang)} className="w-12 h-12 rounded-full border" style={{ borderColor: 'var(--rekha)' }}>×</button>
+          <p className="font-extrabold text-lg" style={{ color: 'var(--navy)' }}>⭐ {t('rating', lang)}</p>
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label={t('close', lang)}
+            className="w-10 h-10 rounded-full flex items-center justify-center font-bold"
+            style={{ background: 'var(--chuna)', color: 'var(--dhuan)' }}
+          >
+            ✕
+          </button>
         </div>
-        {error && <p role="alert" className="mb-4" style={{ color: 'var(--laal)' }}>{error}</p>}
+
+        {error && <p role="alert" className="worker-error mb-4 text-sm">{error}</p>}
 
         {step === 'overall' && (
           <div className="text-center">
-            <h2 className="font-bold text-2xl mb-5">{t('howWasWork', lang)}</h2>
+            <h2 className="font-extrabold text-2xl mb-5" style={{ color: 'var(--navy)' }}>{t('howWasWork', lang)}</h2>
             <div className="flex justify-center gap-1">
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
@@ -78,24 +87,31 @@ export default function RatingFlow({ assignmentId, reviewee, reviewerIsEmployer,
                   key={value}
                   aria-label={`${value} ${t('stars', lang)}`}
                   onClick={() => setOverall(value)}
-                  className="min-w-[56px] min-h-[72px] text-5xl"
-                  style={{ color: value <= overall ? 'var(--haldi)' : 'var(--rekha)' }}
+                  className="min-w-[54px] min-h-[68px] text-5xl transition-transform active:scale-90"
+                  style={{ color: value <= overall ? '#FF9F35' : 'var(--rekha)' }}
                 >
                   ★
                 </button>
               ))}
             </div>
-            <p className="min-h-8 font-bold text-xl mt-3">{overall ? t(`ratingWord${overall}`, lang) : ''}</p>
-            <button type="button" disabled={!overall} onClick={() => setStep('categories')} className="mt-6 h-14 w-full rounded-xl font-bold disabled:opacity-50" style={{ background: 'var(--neel)', color: 'white' }}>
-              {t('next', lang)}
+            <p className="min-h-8 font-extrabold text-xl mt-3" style={{ color: 'var(--purple)' }}>
+              {overall ? t(`ratingWord${overall}`, lang) : ''}
+            </p>
+            <button
+              type="button"
+              disabled={!overall}
+              onClick={() => setStep('categories')}
+              className="mt-6 h-14 w-full rounded-2xl font-extrabold kk-btn-orange disabled:opacity-50"
+            >
+              {t('next', lang)} →
             </button>
           </div>
         )}
 
         {step === 'categories' && (
           <div>
-            <h2 className="font-bold text-2xl mb-2">{t('chooseRatingTopics', lang)}</h2>
-            <p className="mb-4">{t('chooseUpToThree', lang)}</p>
+            <h2 className="font-extrabold text-2xl mb-2" style={{ color: 'var(--navy)' }}>{t('chooseRatingTopics', lang)}</h2>
+            <p className="mb-4 text-sm" style={{ color: 'var(--dhuan)' }}>{t('chooseUpToThree', lang)}</p>
             <div className="flex flex-wrap gap-2">
               {categories.map((category) => {
                 const selected = selectedCategories.includes(category);
@@ -105,11 +121,11 @@ export default function RatingFlow({ assignmentId, reviewee, reviewerIsEmployer,
                     key={category}
                     aria-pressed={selected}
                     onClick={() => toggleCategory(category)}
-                    className="rounded-full border-2 px-4 py-3 font-bold"
+                    className="rounded-full border-2 px-4 py-2.5 font-bold text-sm transition-colors"
                     style={{
-                      borderColor: selected ? 'var(--neel)' : 'var(--rekha)',
-                      background: selected ? 'var(--neel)' : 'var(--kagaz)',
-                      color: selected ? 'white' : 'var(--syahi)',
+                      borderColor: selected ? 'var(--navy)' : 'var(--rekha)',
+                      background: selected ? 'var(--navy)' : 'var(--kagaz)',
+                      color: selected ? '#FFFFFF' : 'var(--syahi)',
                     }}
                   >
                     {t(`ratingCategory_${category}`, lang)}
@@ -117,42 +133,69 @@ export default function RatingFlow({ assignmentId, reviewee, reviewerIsEmployer,
                 );
               })}
             </div>
-            <button type="button" onClick={() => { setCategoryIndex(0); setStep(selectedCategories.length ? 'categoryAnswer' : 'comment'); }} className="mt-6 h-14 w-full rounded-xl font-bold" style={{ background: 'var(--neel)', color: 'white' }}>
-              {t('next', lang)}
+            <button
+              type="button"
+              onClick={() => { setCategoryIndex(0); setStep(selectedCategories.length ? 'categoryAnswer' : 'comment'); }}
+              className="mt-6 h-14 w-full rounded-2xl font-extrabold kk-btn-orange"
+            >
+              {t('next', lang)} →
             </button>
           </div>
         )}
 
         {step === 'categoryAnswer' && currentCategory && (
           <div className="text-center">
-            <p className="text-sm mb-3">{categoryIndex + 1}/{selectedCategories.length}</p>
-            <h2 className="font-bold text-2xl mb-8">{t(`ratingCategory_${currentCategory}`, lang)}</h2>
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold mb-3" style={{ background: 'var(--lavender-soft)', color: 'var(--navy)' }}>
+              {categoryIndex + 1} / {selectedCategories.length}
+            </span>
+            <h2 className="font-extrabold text-2xl mb-8" style={{ color: 'var(--navy)' }}>{t(`ratingCategory_${currentCategory}`, lang)}</h2>
             <div className="flex gap-3">
-              <button type="button" onClick={() => answerCategory(true)} className="h-16 flex-1 rounded-xl text-xl font-bold" style={{ background: 'var(--hara)', color: 'white' }}>{t('yes', lang)}</button>
-              <button type="button" onClick={() => answerCategory(false)} className="h-16 flex-1 rounded-xl text-xl font-bold" style={{ background: 'var(--laal)', color: 'white' }}>{t('no', lang)}</button>
+              <button type="button" onClick={() => answerCategory(true)} className="h-16 flex-1 rounded-2xl text-xl font-extrabold" style={{ background: 'var(--hara)', color: 'white' }}>
+                ✓ {t('yes', lang)}
+              </button>
+              <button type="button" onClick={() => answerCategory(false)} className="h-16 flex-1 rounded-2xl text-xl font-extrabold" style={{ background: 'var(--laal)', color: 'white' }}>
+                ✕ {t('no', lang)}
+              </button>
             </div>
           </div>
         )}
 
         {step === 'comment' && (
           <div>
-            <h2 className="font-bold text-2xl mb-4">{t('optionalComment', lang)}</h2>
-            <textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1000} rows={4} className="w-full rounded-xl border p-3" style={{ borderColor: 'var(--rekha)' }} />
-            <button type="button" onClick={() => setStep('review')} className="mt-5 h-14 w-full rounded-xl font-bold" style={{ background: 'var(--neel)', color: 'white' }}>{t('readBack', lang)}</button>
+            <h2 className="font-extrabold text-2xl mb-4" style={{ color: 'var(--navy)' }}>{t('optionalComment', lang)}</h2>
+            <textarea
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+              maxLength={1000}
+              rows={4}
+              className="kk-input"
+            />
+            <button type="button" onClick={() => setStep('review')} className="mt-5 h-14 w-full rounded-2xl font-extrabold kk-btn-orange">
+              {t('readBack', lang)} →
+            </button>
           </div>
         )}
 
         {step === 'review' && (
           <div>
-            <h2 className="font-bold text-2xl mb-4">{t('ratingReadback', lang)}</h2>
-            <p className="text-xl">{reviewee.full_name} · {overall} {t('stars', lang)} · {t(`ratingWord${overall}`, lang)}</p>
-            <div className="mt-3 space-y-2">
+            <h2 className="font-extrabold text-2xl mb-4" style={{ color: 'var(--navy)' }}>{t('ratingReadback', lang)}</h2>
+            <div className="p-4 rounded-2xl space-y-2" style={{ background: 'var(--chuna)' }}>
+              <p className="text-lg font-extrabold" style={{ color: 'var(--navy)' }}>
+                {reviewee.full_name} · ★ {overall} · {t(`ratingWord${overall}`, lang)}
+              </p>
               {selectedCategories.map((category) => (
-                <p key={category}>{t(`ratingCategory_${category}`, lang)} · {answers[category] ? t('yes', lang) : t('no', lang)}</p>
+                <p key={category} className="text-sm" style={{ color: 'var(--syahi)' }}>
+                  {t(`ratingCategory_${category}`, lang)} · <strong>{answers[category] ? t('yes', lang) : t('no', lang)}</strong>
+                </p>
               ))}
+              {comment.trim() && <p className="text-sm italic pt-2 border-t" style={{ borderColor: 'var(--rekha)' }}>“{comment.trim()}”</p>}
             </div>
-            {comment.trim() && <p className="mt-3">{comment.trim()}</p>}
-            <button type="button" disabled={submitting} onClick={submit} className="mt-6 h-14 w-full rounded-xl font-bold disabled:opacity-50" style={{ background: 'var(--neel)', color: 'white' }}>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={submit}
+              className="mt-6 h-14 w-full rounded-2xl font-extrabold kk-btn-orange disabled:opacity-50"
+            >
               {t('sendRating', lang)}
             </button>
           </div>

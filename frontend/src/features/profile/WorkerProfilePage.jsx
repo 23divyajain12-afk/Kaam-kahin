@@ -13,6 +13,9 @@ export default function WorkerProfilePage() {
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const profileIncomplete = profile && !isWorkerProfileComplete(profile);
   const [exp, setExp] = useState('0');
   const [wage, setWage] = useState('');
@@ -21,19 +24,30 @@ export default function WorkerProfilePage() {
   const [toast, setToast] = useState('');
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
     apiFetch('/api/workers/profile')
       .then((data) => {
+        if (!active) return;
         setProfile(data);
         setExp(String(data.experience_years ?? 0));
         setWage(data.preferred_wage != null ? String(data.preferred_wage) : '');
         setMaxDist(String(data.max_distance_km ?? 10));
         setAvail(data.availability_status || 'available');
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setError('');
     try {
       const updated = await apiFetch('/api/workers/profile', {
         method: 'PUT',
@@ -48,17 +62,26 @@ export default function WorkerProfilePage() {
       setToast(t('saved', lang));
       setTimeout(() => setToast(''), 3000);
     } catch (err) {
+      setError(err.message);
       setToast(err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleAddEmployer = async () => {
-    const res = await apiFetch('/api/auth/role', {
-      method: 'POST',
-      body: JSON.stringify({ role: 'employer' }),
-    });
-    setUser(res.user);
-    navigate('/employer/profile');
+    setError('');
+    try {
+      const res = await apiFetch('/api/auth/role', {
+        method: 'POST',
+        body: JSON.stringify({ role: 'employer' }),
+      });
+      setUser(res.user);
+      navigate('/employer/profile');
+    } catch (err) {
+      setError(err.message);
+      setToast(err.message);
+    }
   };
 
   const handleLogout = async () => {
@@ -66,151 +89,237 @@ export default function WorkerProfilePage() {
     navigate('/', { replace: true });
   };
 
-  return (
-    <div className="min-h-screen flex flex-col font-mukta pb-24" style={{ background: 'var(--chuna)', maxWidth: 440, margin: '0 auto' }}>
-      <TopBar
-        title={t('myProfile', lang)}
-        backTo={false}
-        right={
-          <button onClick={handleLogout} className="text-base font-bold px-3 py-2" style={{ color: 'var(--laal)' }}>
-            {t('logout', lang)}
-          </button>
-        }
-      />
+  const initials = (user?.full_name || 'W').trim().slice(0, 2).toUpperCase();
+  const availColors = {
+    available: { bg: 'rgba(22, 128, 77, 0.25)', text: '#6EE7B7', border: 'rgba(110, 231, 183, 0.45)' },
+    busy: { bg: 'rgba(255, 159, 53, 0.25)', text: '#FFBD50', border: 'rgba(255, 189, 80, 0.45)' },
+    offline: { bg: 'rgba(174, 184, 255, 0.18)', text: '#AEB8FF', border: 'rgba(174, 184, 255, 0.35)' },
+  }[avail] || { bg: 'rgba(174, 184, 255, 0.18)', text: '#AEB8FF', border: 'rgba(174, 184, 255, 0.35)' };
 
-      <div className="p-5 space-y-6">
-        {profileIncomplete && (
-          <section className="rounded-xl border p-4" style={{ background: 'var(--kagaz)', borderColor: 'var(--haldi)' }} role="status">
-            <h2 className="font-bold text-lg">{t('finishProfileTitle', lang)}</h2>
-            <p>{t('finishWorkerProfile', lang)}</p>
-            <div className="mt-2 flex gap-4">
-              <Link to="/location?role=worker" className="underline">{t('locationTitle', lang)}</Link>
-              <Link to="/worker/skills" className="underline">{t('mySkills', lang)}</Link>
+  return (
+    <div className="kk-light-backdrop font-mukta">
+      <div className="kk-shell pb-32">
+        <TopBar
+          title={t('myProfile', lang)}
+          backTo={false}
+          right={
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-sm font-extrabold px-3 py-1.5 rounded-xl border transition-colors hover:bg-white/10"
+              style={{ color: '#FFB4B4', borderColor: 'rgba(255, 180, 180, 0.35)' }}
+            >
+              {t('logout', lang)}
+            </button>
+          }
+        />
+
+        <div className="p-5 space-y-5 flex-1">
+          {/* Worker Identity Hero */}
+          <section className="kk-hero-card p-5 flex items-center gap-4">
+            <div
+              className="w-16 h-16 rounded-2xl flex items-center justify-center font-extrabold text-2xl shrink-0 shadow-lg"
+              style={{
+                background: 'linear-gradient(135deg, #FFBD50, #FF8B32)',
+                color: '#1A1333',
+              }}
+            >
+              {initials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="font-extrabold text-2xl truncate text-white">{user?.full_name}</h2>
+                <span
+                  className="px-2.5 py-0.5 rounded-full text-xs font-extrabold border"
+                  style={{ background: availColors.bg, color: availColors.text, borderColor: availColors.border }}
+                >
+                  {t(avail, lang)}
+                </span>
+              </div>
+              <p className="text-sm mt-0.5 font-medium" style={{ color: '#AEB8FF' }}>
+                📱 {user?.mobile} · {t('workerRoleSub', lang)}
+              </p>
             </div>
           </section>
-        )}
-        <div>
-          <h2 className="font-bold text-2xl" style={{ color: 'var(--syahi)' }}>{user?.full_name}</h2>
-          <p className="text-base" style={{ color: 'var(--dhuan)' }}>{user?.mobile}</p>
-        </div>
-        {user?.id && <ProfileRatings userId={user.id} role="worker" lang={lang} />}
 
-        {/* Navigation rows */}
-        <div className="divide-y rounded-[14px] border" style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)' }}>
-          <Link to="/worker/skills" className="flex items-center justify-between p-4 min-h-[56px]">
-            <span className="font-bold text-lg" style={{ color: 'var(--syahi)' }}>{t('mySkills', lang)}</span>
-            <span className="text-base font-bold" style={{ color: 'var(--neel)' }}>
-              {profile?.skills?.length || 0} ›
-            </span>
-          </Link>
-          <Link to="/location?role=worker" className="flex items-center justify-between p-4 min-h-[56px]">
-            <span className="font-bold text-lg" style={{ color: 'var(--syahi)' }}>{t('locationTitle', lang)}</span>
-            <span className="text-base font-medium truncate max-w-[180px]" style={{ color: 'var(--neel)' }}>
-              {profile?.area ? `${profile.area}, ${profile.city || ''}` : '›'}
-            </span>
-          </Link>
-        </div>
-
-        <form onSubmit={handleSave} className="space-y-4">
-          <div>
-            <label className="block font-bold mb-1 text-lg" style={{ color: 'var(--syahi)' }}>
-              {t('experienceYears', lang)}
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              value={exp}
-              onChange={(e) => setExp(e.target.value)}
-              className="w-full rounded-[12px] border-2 px-3 py-3 text-lg"
-              style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)', color: 'var(--syahi)' }}
-            />
-          </div>
-
-          <div>
-            <label className="block font-bold mb-1 text-lg" style={{ color: 'var(--syahi)' }}>
-              {t('preferredWage', lang)}
-            </label>
-            <input
-              type="number"
-              min="0"
-              value={wage}
-              onChange={(e) => setWage(e.target.value)}
-              placeholder="700"
-              className="w-full rounded-[12px] border-2 px-3 py-3 text-lg"
-              style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)', color: 'var(--syahi)' }}
-            />
-          </div>
-
-          <div>
-            <label className="block font-bold mb-1 text-lg" style={{ color: 'var(--syahi)' }}>
-              {t('maxDistance', lang)}
-            </label>
-            <input
-              type="number"
-              min="1"
-              max="100"
-              value={maxDist}
-              onChange={(e) => setMaxDist(e.target.value)}
-              className="w-full rounded-[12px] border-2 px-3 py-3 text-lg"
-              style={{ background: 'var(--kagaz)', borderColor: 'var(--rekha)', color: 'var(--syahi)' }}
-            />
-          </div>
-
-          <div>
-            <label className="block font-bold mb-1 text-lg" style={{ color: 'var(--syahi)' }}>
-              {t('availabilityStatus', lang)}
-            </label>
-            <div className="flex gap-2">
-              {['available', 'busy', 'offline'].map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setAvail(st)}
-                  className="flex-1 py-3 rounded-[12px] font-bold text-base border-2"
-                  style={{
-                    background: avail === st ? 'var(--neel)' : 'var(--kagaz)',
-                    color: avail === st ? 'var(--kagaz)' : 'var(--neel)',
-                    borderColor: avail === st ? 'var(--neel)' : 'var(--rekha)',
-                  }}
-                >
-                  {t(st, lang)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="w-full rounded-[14px] font-bold text-xl"
-            style={{ minHeight: 64, background: 'var(--neel)', color: 'var(--kagaz)' }}
-          >
-            {t('save', lang)}
-          </button>
-        </form>
-
-        <div className="pt-2">
-          {user?.is_employer ? (
-            <Link
-              to="/employer/profile"
-              className="block w-full text-center py-4 rounded-[14px] border-2 font-bold text-lg"
-              style={{ borderColor: 'var(--rekha)', color: 'var(--neel)', background: 'var(--kagaz)' }}
-            >
-              {t('switchToEmployer', lang)}
-            </Link>
-          ) : (
-            <button
-              onClick={handleAddEmployer}
-              className="w-full py-4 rounded-[14px] border-2 font-bold text-lg"
-              style={{ borderColor: 'var(--rekha)', color: 'var(--neel)', background: 'var(--kagaz)' }}
-            >
-              {t('addSecondRoleEmployer', lang)}
-            </button>
+          {error && (
+            <p role="alert" className="worker-error text-sm">
+              {error}
+            </p>
           )}
-        </div>
-      </div>
 
-      <Toast message={toast} />
+          {profileIncomplete && (
+            <section
+              className="rounded-2xl border-2 p-4 shadow-sm"
+              style={{ background: '#FFF9EE', borderColor: '#FF9F35', color: 'var(--navy)' }}
+              role="status"
+            >
+              <div className="flex items-start gap-3">
+                <span className="text-2xl" aria-hidden="true">⚡</span>
+                <div className="flex-1">
+                  <h2 className="font-extrabold text-lg">{t('finishProfileTitle', lang)}</h2>
+                  <p className="text-sm mt-0.5" style={{ color: 'var(--dhuan)' }}>{t('finishWorkerProfile', lang)}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link
+                      to="/location?role=worker"
+                      className="px-3.5 py-2 rounded-xl font-bold text-sm kk-btn-orange"
+                    >
+                      📍 {t('locationTitle', lang)}
+                    </Link>
+                    <Link
+                      to="/worker/skills"
+                      className="px-3.5 py-2 rounded-xl font-bold text-sm kk-btn-navy"
+                    >
+                      🛠️ {t('mySkills', lang)}
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {user?.id && <ProfileRatings userId={user.id} role="worker" lang={lang} />}
+
+          {/* Quick setup navigation cards */}
+          <div className="kk-card divide-y overflow-hidden" style={{ borderColor: 'var(--rekha)' }}>
+            <Link to="/worker/skills" className="flex items-center justify-between p-4 min-h-[64px] hover:bg-[#F8F9FE] transition-colors">
+              <div className="flex items-center gap-3">
+                <span className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style={{ background: '#FFF1D6' }}>
+                  🛠️
+                </span>
+                <span className="font-extrabold text-lg" style={{ color: 'var(--navy)' }}>{t('mySkills', lang)}</span>
+              </div>
+              <span className="px-3 py-1 rounded-full text-sm font-extrabold" style={{ background: 'var(--lavender-soft)', color: 'var(--navy)' }}>
+                {profile?.skills?.length || 0} ›
+              </span>
+            </Link>
+
+            <Link to="/location?role=worker" className="flex items-center justify-between p-4 min-h-[64px] hover:bg-[#F8F9FE] transition-colors">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0" style={{ background: 'var(--lavender-soft)' }}>
+                  📍
+                </span>
+                <span className="font-extrabold text-lg" style={{ color: 'var(--navy)' }}>{t('locationTitle', lang)}</span>
+              </div>
+              <span className="text-sm font-bold truncate max-w-[180px]" style={{ color: 'var(--purple)' }}>
+                {profile?.area ? `${profile.area}${profile.city ? `, ${profile.city}` : ''} ›` : '›'}
+              </span>
+            </Link>
+          </div>
+
+          {/* Preferences Form */}
+          <form onSubmit={handleSave} className="kk-card p-5 space-y-4">
+            {loading && (
+              <p className="text-sm font-medium" style={{ color: 'var(--dhuan)' }}>⏳ …</p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-bold mb-1.5 text-base" style={{ color: 'var(--navy)' }}>
+                  {t('experienceYears', lang)}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={exp}
+                  onChange={(e) => setExp(e.target.value)}
+                  className="kk-input"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold mb-1.5 text-base" style={{ color: 'var(--navy)' }}>
+                  {t('preferredWage', lang)}
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={wage}
+                  onChange={(e) => setWage(e.target.value)}
+                  placeholder="700"
+                  className="kk-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-bold mb-1.5 text-base" style={{ color: 'var(--navy)' }}>
+                {t('maxDistance', lang)}
+              </label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={maxDist}
+                onChange={(e) => setMaxDist(e.target.value)}
+                className="kk-input"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold mb-2 text-base" style={{ color: 'var(--navy)' }}>
+                {t('availabilityStatus', lang)}
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {['available', 'busy', 'offline'].map((st) => {
+                  const active = avail === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => setAvail(st)}
+                      className="py-3 rounded-xl font-bold text-sm sm:text-base border-2 transition-all"
+                      style={{
+                        background: active ? 'var(--navy)' : 'var(--chuna)',
+                        color: active ? '#FFFFFF' : 'var(--navy)',
+                        borderColor: active ? 'var(--navy)' : 'var(--rekha)',
+                      }}
+                    >
+                      {t(st, lang)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full kk-btn-orange text-xl disabled:opacity-60"
+              style={{ minHeight: 60 }}
+            >
+              {saving ? '…' : t('save', lang)}
+            </button>
+          </form>
+
+          {/* Switch / Add Employer Role */}
+          <div>
+            {user?.is_employer ? (
+              <Link
+                to="/employer/profile"
+                className="flex items-center justify-center gap-2 w-full text-center py-4 rounded-2xl border-2 font-extrabold text-lg transition-colors hover:bg-white"
+                style={{ borderColor: 'var(--lavender)', color: 'var(--navy)', background: 'var(--lavender-soft)' }}
+              >
+                <span>🏢</span>
+                <span>{t('switchToEmployer', lang)}</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAddEmployer}
+                className="flex items-center justify-center gap-2 w-full py-4 rounded-2xl border-2 font-extrabold text-lg transition-colors hover:bg-white"
+                style={{ borderColor: 'var(--lavender)', color: 'var(--navy)', background: 'var(--lavender-soft)' }}
+              >
+                <span>🏢</span>
+                <span>{t('addSecondRoleEmployer', lang)}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <Toast message={toast} />
+      </div>
     </div>
   );
 }

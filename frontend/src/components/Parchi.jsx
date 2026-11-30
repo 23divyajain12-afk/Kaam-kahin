@@ -21,41 +21,92 @@ export default function Parchi({ proposal, parties, lang, canRespond, onConfirm,
   const historic = ['rejected', 'countered', 'superseded'].includes(proposal.status);
 
   return (
-    <article className={`parchi-slip relative p-5 my-5 ${historic ? 'opacity-60' : ''}`} style={{ background: 'var(--kagaz)', color: 'var(--syahi)' }}>
-      <header className="flex justify-between">
-        <strong>{parties.map((party) => party.full_name).join(' ↔ ')}</strong>
-        <span>v{proposal.version}</span>
+    <article
+      className={`parchi-slip relative p-5 my-4 ${historic ? 'opacity-65' : ''}`}
+      style={{
+        background: 'var(--kagaz)',
+        color: 'var(--syahi)',
+        borderTop: finalized ? '5px solid var(--hara)' : '5px solid var(--orange)',
+      }}
+    >
+      <header className="flex items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: 'var(--rekha)' }}>
+        <strong className="text-base font-extrabold" style={{ color: 'var(--navy)' }}>
+          {parties.map((party) => party.full_name).join(' ↔ ')}
+        </strong>
+        <span
+          className="px-2.5 py-0.5 rounded-full text-xs font-extrabold"
+          style={{ background: 'var(--lavender-soft)', color: 'var(--navy)' }}
+        >
+          v{proposal.version}
+        </span>
       </header>
-      <p className="mt-2">{t('proposal', lang)} · {proposal.wage_type}</p>
-      <div className="text-center font-extrabold tabular-nums my-3" style={{ fontSize: 56, lineHeight: 1.1 }}>₹{proposal.amount}</div>
-      <p className="text-center font-bold mb-4" style={{ fontSize: 22 }}>{basisSentence(proposal.payment_basis, lang, proposal.unit_label)}</p>
-      <div className="space-y-2">
+
+      <p className="mt-3 text-sm font-bold uppercase tracking-wide" style={{ color: 'var(--dhuan)' }}>
+        {t('proposal', lang)} · {proposal.wage_type}
+      </p>
+
+      <div className="my-3 py-3 rounded-2xl text-center" style={{ background: 'var(--chuna)' }}>
+        <div className="font-extrabold tabular-nums" style={{ fontSize: 48, lineHeight: 1.1, color: 'var(--navy)' }}>
+          ₹{proposal.amount}
+        </div>
+        <p className="font-bold mt-1" style={{ fontSize: 18, color: 'var(--purple)' }}>
+          {basisSentence(proposal.payment_basis, lang, proposal.unit_label)}
+        </p>
+      </div>
+
+      <div className="space-y-2 mt-3">
         {parties.map((party) => {
           const confirmation = confirmations.get(party.id);
           const confirmed = confirmation?.decision === 'confirmed';
           const rejected = confirmation?.decision === 'rejected';
           return (
-            <div key={party.id} className="flex justify-between border-t pt-2" style={{ borderColor: 'var(--rekha)' }}>
-              <span>{party.full_name} {confirmed ? '✓' : rejected ? '×' : '⏳'}</span>
-              <span>{formatTime(confirmation?.decided_at, lang)}</span>
+            <div
+              key={party.id}
+              className="flex justify-between items-center border-t pt-2.5 text-sm"
+              style={{ borderColor: 'var(--rekha)' }}
+            >
+              <span className="font-bold flex items-center gap-1.5" style={{ color: 'var(--navy)' }}>
+                <span>{confirmed ? '✅' : rejected ? '❌' : '⏳'}</span>
+                <span>{party.full_name}</span>
+              </span>
+              <span style={{ color: 'var(--dhuan)' }}>{formatTime(confirmation?.decided_at, lang)}</span>
             </div>
           );
         })}
       </div>
+
       {finalized && proposal.status === 'accepted' && (
         <div className="text-center mt-4">
-          <span className="parchi-stamp inline-block px-4 py-2 border-4 rounded-lg font-extrabold" style={{ color: 'var(--hara)', borderColor: 'var(--hara)' }}>
-            {t('confirmed', lang)}
+          <span
+            className="parchi-stamp inline-block px-5 py-2 border-4 rounded-xl font-extrabold text-lg"
+            style={{ color: 'var(--hara)', borderColor: 'var(--hara)', background: 'var(--hara-soft)' }}
+          >
+            ✓ {t('confirmed', lang)}
           </span>
         </div>
       )}
-      {historic && <p className="line-through mt-3">{t('proposalNotAccepted', lang)}</p>}
+
+      {historic && (
+        <p className="line-through mt-3 text-sm font-semibold" style={{ color: 'var(--dhuan)' }}>
+          {t('proposalNotAccepted', lang)}
+        </p>
+      )}
+
       {!historic && proposal.status === 'pending' && canRespond && (
         <div className="flex gap-3 mt-5">
-          <button type="button" onClick={() => onConfirm(proposal)} className="h-14 flex-1 rounded-xl font-bold" style={{ background: 'var(--neel)', color: 'white' }}>
+          <button
+            type="button"
+            onClick={() => onConfirm(proposal)}
+            className="h-14 flex-1 rounded-xl font-extrabold kk-btn-orange"
+          >
             {t('confirmProposal', lang)}
           </button>
-          <button type="button" onClick={() => onReject(proposal)} className="h-14 flex-1 rounded-xl" style={{ border: '1px solid var(--rekha)' }}>
+          <button
+            type="button"
+            onClick={() => onReject(proposal)}
+            className="h-14 flex-1 rounded-xl font-bold border-2"
+            style={{ borderColor: 'var(--rekha)', color: 'var(--laal)', background: 'var(--kagaz)' }}
+          >
             {t('rejectProposal', lang)}
           </button>
         </div>
