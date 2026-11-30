@@ -9,13 +9,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import DATABASE_URL, DB_PGBOUNCER
 
-connect_args: dict = {"connect_timeout": 2}
+connect_args: dict = {"connect_timeout": 15}
 if DB_PGBOUNCER:
     # Disable prepared statements when behind PgBouncer / Supabase pooler
-    connect_args["prepare_threshold"] = 0
+    connect_args["prepare_threshold"] = None
 
 try:
-    engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args=connect_args)
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300, connect_args=connect_args)
     SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
     db_available = True
 except Exception:
